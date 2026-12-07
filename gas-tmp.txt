@@ -590,8 +590,8 @@ function prodByDay_(tz) {
   for (let i = 1; i < V.length; i++) {
     const d = V[i][cd]; if (!(d instanceof Date)) continue;
     const k = dayKey_(d, tz), g = (String(V[i][cg]).match(/\d{3}/) || [''])[0];
-    const q = cq >= 0 ? num_(V[i][cq]) : 1;
-    m[k + '|' + g] = (m[k + '|' + g] || 0) + (q || 0.0001); m[k] = (m[k] || 0) + (q || 0.0001);
+    const qv = cq >= 0 ? V[i][cq] : 1; const q = typeof qv === 'number' ? qv : parseFloat((String(qv).match(/\d+(?:\.\d+)?/) || ['0'])[0]);
+    m[k + '|' + g] = (m[k + '|' + g] || 0) + (q || 0.001); m[k] = (m[k] || 0) + (q || 0);
     if (k > max) max = k;
   }
   return { m, max };
