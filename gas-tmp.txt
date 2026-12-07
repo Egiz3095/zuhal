@@ -637,6 +637,7 @@ function runSales_(opt) {
     const site = {};
     rows.forEach(r => { const c = norm_(r['العميل / المشروع'] || sCustomer_(sDesc_(r['البيان']))).trim(), s = String(r['الموقع'] || '').trim(); if (c && s) { site[c] = site[c] || {}; site[c][s] = (site[c][s] || 0) + 1; } });
     const set = (i, col, v) => { if (H[col] == null) return false; const cur = V[i][H[col]]; if (cur === '' || cur === null) { if (v !== '' && v != null) { V[i][H[col]] = v; rows[i][col] = v; return true; } } return false; };
+    ['الضغط', 'الكمية'].forEach(c => { if (H[c] == null) return; rows.forEach((r, i) => { const v = V[i][H[c]]; if (v instanceof Date) { const n = Math.round((v.getTime() - Date.UTC(1899, 11, 30)) / 864e5 * 100) / 100; V[i][H[c]] = n; rows[i][c] = n; } }); });
     rows.forEach((r, i) => {
       const s = sDesc_(r['البيان']); let ch = false;
       ch = set(i, 'الضغط', sGrade_(s)) || ch;
