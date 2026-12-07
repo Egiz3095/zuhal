@@ -3340,11 +3340,13 @@ function ctlReport(){DRILL=[];const {s,e,ps,pe,cmpL}=rngCtx();const inR=d=>d>=s&
    const tonsD=pairs.filter(([x,c])=>c&&Math.abs(x.tons-c.tons)>=0.05);
    const tV=noRec.reduce((a,r)=>a+r.amount,0),tC=noInv.reduce((a,c)=>a+(c.rval||c.tons*(c.price||0)),0);
    const flat=L=>L.flatMap(x=>x.rows);
-   S.push(["مطابقة الأسمنت (المصروفات ↔ تبويب الأسمنت)",noRec.length+noInv.length+tonsD.length,tV+tC,`${num(pairs.length-noRec.length)} حمولة مطابقة من ${num(ec.length)}`]);
+   const typo=raw.filter(r=>{const p=ctlParse(r);return r.amount>100&&p.tprice&&Math.abs(p.tons*p.tprice-r.amount)>Math.max(2,r.amount*0.01);});
+   S.push(["مطابقة الأسمنت (المصروفات ↔ تبويب الأسمنت)",noRec.length+noInv.length+tonsD.length+typo.length,tV+tC,`${num(pairs.length-noRec.length)} حمولة مطابقة من ${num(ec.length)}`]);
    const mt=[...groupBy([...ec.map(x=>({m:mKey(x.date),e:x.tons,c:0})),...C.map(c=>({m:mKey(c.date),e:0,c:c.tons}))],o=>o.m)].sort((x,y)=>x[0]<y[0]?-1:1);
    const rows=[tr(["<b>حمولات متطابقة</b>",num(pairs.length-noRec.length),money(sum(pairs.filter(p=>p[1]).map(p=>p[0]),"amount")),"✔"],""),
      tr(["<b>مدفوع ومش مسجّل استلام</b> (قيد مصروف بدون حمولة في تبويب الأسمنت)",`<b class="${noRec.length?"z-n-expired":""}">${num(noRec.length)}</b>`,money(tV),noRec.length?recs("مدفوع بدون استلام",flat(noRec)):"—"],noRec.length?"z-r-expired":""),
      tr(["<b>مستلم ومش مسجّل مصروف</b> (حمولة بدون قيد)",`<b class="${noInv.length?"z-n-near":""}">${num(noInv.length)}</b>`,money(tC),noInv.length?CX.drill("عرض",()=>cxRecShow("مستلم بدون قيد",noInv,"C")):"—"],noInv.length?"z-r-near":""),
+     tr(["<b>البيان مش مطابق للمبلغ</b> (الكمية × السعر ≠ المبلغ — غالبًا خطأ كتابة)",`<b class="${typo.length?"z-n-expired":""}">${num(typo.length)}</b>`,money(sum(typo,"amount")),typo.length?recs("خطأ في بيان الكمية",typo):"—"],typo.length?"z-r-expired":""),
      tr(["<b>فرق في الكمية</b> بين القيد والتبويب (≥ 0.05 طن)",num(tonsD.length),"",tonsD.length?recs("فرق الكمية",flat(tonsD.map(p=>p[0]))):"—"],tonsD.length?"z-r-near":"")];
    pg[0].push(card("مطابقة الأسمنت",table(["البند","العدد","المبلغ ر.س",""],rows)+table(["الشهر","طن في المصروفات","طن في تبويب الأسمنت","الفرق"],mt.map(([m,a])=>{const e1=sum(a,"e"),c1=sum(a,"c"),d=e1-c1;return tr([mLabel(m),num(e1,2),num(c1,2),`<b class="${Math.abs(d)>=0.5?"z-neg":""}">${Math.abs(d)<0.5?"✔":CX.sg(d,2)}</b>`],Math.abs(d)>=0.5?"z-r-near":"");}))+`<div class="z-emptyline">المطابقة برقم القيد (عمود «رقم القيد» في تبويب الأسمنت)، وإلا بالكمية والتاريخ (±3 أيام). سطور القيد الواحد (الحمولة + الرسوم) بتتجمع كحمولة واحدة.</div>`,true));}
   /* 2) مطابقة المحروقات */
@@ -3364,7 +3366,7 @@ function ctlReport(){DRILL=[];const {s,e,ps,pe,cmpL}=rngCtx();const inR=d=>d>=s&
    S.push(["تكرار محتمل (دفع مرتين)",L.length,amt,""]);
    pg[1].push(card(`التكرار المحتمل (${num(L.length)})`,L.length?table(["النوع","المورد / البيان","القيود","التواريخ","المبلغ الزيادة المحتمل",""],L.slice(0,25).map(o=>tr([`<span class="z-tag">${o.t}</span>`,`<b>${esc(o.k)}</b>`,num(o.a.length),esc([...new Set(o.a.map(r=>fmtDate(r.date)))].join(" • ")),`<b class="z-neg">${money(o.a.slice(1).reduce((y,r)=>y+r.amount,0))}</b>`,recs(o.k,o.a)],"z-r-expired"))):`<div class="z-emptyline">✔ مافيش فواتير متكررة في الفترة.</div>`,true));}
   /* 4) قيود عكسية من غير أصل */
-  {const cr=OP.filter(r=>r.amount<=-100&&r.cat!=="مواد خام"&&!/تحصيل/.test(r.center)&&!/اشعار خصم|إشعار خصم|خصم مكتسب|اقفال|إقفال|فروق الهلل/.test(r.desc));const all=ctlE();
+  {const cr=OP.filter(r=>r.amount<=-100&&r.cat!=="مواد خام"&&!/تحصيل/.test(r.center)&&!/اشعار خصم|إشعار خصم|خصم مكتسب|اقفال|إقفال|فروق الهلل|استرجاع|استرداد|إسترداد|إسترجاع/.test(r.desc));const all=ctlE();
    const orphan=cr.filter(c=>!all.some(r=>r.amount>0&&Math.abs(r.amount+c.amount)<0.01&&r.date<=c.date&&c.date-r.date<=180*864e5));
    S.push(["قيود دائنة (مرتجع/خصم) من غير القيد الأصلي",orphan.length,orphan.reduce((a,r)=>a-r.amount,0),`من ${num(cr.length)} قيد دائن`]);
    if(orphan.length)pg[1].push(card(`قيود دائنة بدون قيد أصلي مطابق (${num(orphan.length)})`,table(["التاريخ","القيد","البيان","المركز","المبلغ",""],orphan.slice(0,15).map(r=>tr([fmtDate(r.date),esc(r.entry),`<span class="z-desc">${esc(ctlParse(r).s.slice(0,70))}</span>`,esc(r.center),`<b>${money(r.amount)}</b>`,recs("قيد دائن",[r])],"z-r-near")))+`<div class="z-emptyline">دي قيود بالسالب (مرتجع، خصم، تسوية) مالقيتلهاش قيد مدين بنفس المبلغ خلال 180 يوم قبلها — اتأكد إنها مش تسوية لقيد اتسجل بمبلغ مختلف.</div>`,true));}
@@ -3390,11 +3392,11 @@ function ctlReport(){DRILL=[];const {s,e,ps,pe,cmpL}=rngCtx();const inR=d=>d>=s&
   /* 8) المصروفات المتكررة الناقصة */
   {const ref=new Date(lastE.getFullYear(),lastE.getMonth()-(lastE.getDate()>=25?0:1),1);const mk=d=>d.getFullYear()*12+d.getMonth();const R=mk(ref);
    const key=r=>ctlNorm(ctlParse(r).s).replace(/\d+/g," ").replace(/(يناير|فبراير|مارس|ابريل|أبريل|مايو|يونيو|يوليو|اغسطس|أغسطس|سبتمبر|اكتوبر|أكتوبر|نوفمبر|ديسمبر|لشهر|شهر|عن|الشهري|الشهريه)/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,4).join(" ")+"|"+r.center;
-   const g=new Map();ctlE().filter(r=>r.amount>0&&r.cat!=="مواد خام").forEach(r=>{const k=key(r);if(k.length<8)return;(g.get(k)||g.set(k,[]).get(k)).push(r);});
+   const g=new Map();ctlE().filter(r=>r.amount>0&&r.cat!=="مواد خام"&&!ctlParse(r).qty).forEach(r=>{const k=key(r);if(k.length<8)return;(g.get(k)||g.set(k,[]).get(k)).push(r);});
    const miss=[];g.forEach((a,k)=>{const ms=new Set(a.map(r=>mk(r.date)));let n=0;for(let i=1;i<=6;i++)if(ms.has(R-i))n++;if(n>=4&&ms.has(R-1)&&!ms.has(R)){const v=a.map(r=>r.amount).sort((x,y)=>x-y);miss.push({k:k.split("|")[0],cc:k.split("|")[1],n,med:v[Math.floor(v.length/2)],last:a.reduce((m,r)=>r.date>m.date?r:m,a[0])});}});
    miss.sort((a,b)=>b.med-a.med);
    S.push([`مصروفات شهرية متكررة ماتسجلتش في ${mLabel(mKey(ref))}`,miss.length,miss.reduce((a,o)=>a+o.med,0),"المبلغ = القيمة المعتادة"]);
-   pg[1].push(card(`مصروفات متكررة ناقصة في ${mLabel(mKey(ref))} (${num(miss.length)})`,miss.length?table(["المصروف","المركز","اتسجل في آخر 6 شهور","القيمة المعتادة","آخر مرة",""],miss.slice(0,15).map(o=>tr([`<b>${esc(o.k)}</b>`,esc(o.cc),`${num(o.n)} من 6`,money(o.med),fmtDate(o.last.date),recs(o.k,[o.last])],"z-r-near"))):`<div class="z-emptyline">✔ كل المصروفات الشهرية المعتادة اتسجلت في ${mLabel(mKey(ref))}.</div>`,true));}
+   pg[1].push(card(`مصروفات متكررة ناقصة في ${mLabel(mKey(ref))} (${num(miss.length)})`,miss.length?table(["المصروف","المركز","اتسجل في آخر 6 شهور","القيمة المعتادة","آخر مرة",""],miss.slice(0,15).map(o=>tr([`<b>${esc(o.k)}</b>`,esc(o.cc),`${num(o.n)} من 6`,money(o.med),fmtDate(o.last.date),recs(o.k,[o.last])],"z-r-near"))):`<div class="z-emptyline">✔ كل المصروفات الشهرية المعتادة اتسجلت في ${mLabel(mKey(ref))}.</div>`)+(miss.length?`<div class="z-emptyline">مصروفات اتسجلت في 4 شهور على الأقل من آخر 6 ومش موجودة في ${mLabel(mKey(ref))} — لو الشهر لسه ماتقفلش فدي قائمة قيود الإقفال المطلوبة.</div>`:""),true));}
   /* 9) التعديلات الإدارية */
   {const A=E.filter(r=>/^✔/.test(r.review||""));const g=[...groupBy(A,r=>String(r.review).replace(/^✔\s*/,"").replace(/\s*—\s*اتعالجت تلقائي$/,""))].map(([k,a])=>({k,a,t:sum(a,"amount")})).sort((x,y)=>y.t-x.t);
    S.push(["تعديلات إدارية اتعملت تلقائي (للمحاسب)",A.length,sum(A,"amount"),"المركز في البرنامج مختلف عن المعالجة"]);
