@@ -1822,8 +1822,8 @@ function model(raw){
     return {date:toDate(pick(r,"التاريخ")),entry:clean(pick(r,"رقم القيد")),name:clean(pick(r,"إسم الحركة","اسم الحركة"))||"غير محدد",dr,cr,
       amount:kind==="rev"?cr-dr:dr-cr,branch:clean(pick(r,"الفرع"))||"غير محدد",desc:clean(pick(r,"البيان")),center:clean(pick(r,"مركز التكلفة"))||"غير محدد",
       cat:clean(r[normKey("التصنيف")]??"")||"غير مصنف",sub:clean(pick(r,"التصنيف الفرعي"))||"غير محدد",equip:clean(pick(r,"المعدة"))||"غير مرتبط بمعدة",
-      etype:clean(pick(r,"نوع المعدة"))||"عام",ctype:clean(pick(r,"نوع التكلفة"))||"غير محدد",qty:toNum(pick(r,"الكمية"))||0,grade:clean(pick(r,"الضغط"))||"غير محدد",site:clean(pick(r,"الموقع"))||"غير محدد"};}).filter(r=>r.date);
-  const S=fin(raw.sales,"rev"),E=fin(raw.expenses,"exp");
+      etype:clean(pick(r,"نوع المعدة"))||"عام",ctype:clean(pick(r,"نوع التكلفة"))||"غير محدد",qty:toNum(pick(r,"الكمية"))||0,grade:clean(pick(r,"الضغط"))||"غير محدد",site:clean(pick(r,"الموقع"))||"غير محدد",months:toNum(pick(r,"توزيع (شهور)"))||0};}).filter(r=>r.date);
+  const S=fin(raw.sales,"rev"),E=expandExp_(fin(raw.expenses,"exp"),P);
   // المواد: كل صف = حمولة واحدة
   const Mt=(raw.materials||[]).map(r=>({date:toDate(pick(r,"التاريخ")),driver:clean(pick(r,"السائق"))||"—",equip:clean(pick(r,"المعدة"))||"—",type:clean(pick(r,"نوع المادة"))||"غير محدد",
     source:clean(pick(r,"مصدر التحميل"))||"غير محدد",doc:clean(pick(r,"مستند المصدر")),price:toNum(pick(r,"سعر المصدر"))||0,dest:clean(pick(r,"مكان التنزيل")),
@@ -1962,6 +1962,23 @@ function render(){
   $("qaTrips").textContent=num(DB.P.length);$("qaMixers").textContent=num(new Set(DB.P.map(r=>r.mixer)).size);
   renderToday();updateSidebar();
 }
+/* توزيع المصروفات: المصروف المقدم على شهوره، والتأمين الجماعي على المعدات حسب إنتاج كل معدة في الشهر */
+const ALLOC_EQ="توزيع على المعدات";
+function expandExp_(E,P){
+  const eqs=[...new Set(E.filter(r=>/خلاط|مضخ/.test(r.etype+" "+r.equip)&&r.equip!=="غير مرتبط بمعدة"&&r.equip!==ALLOC_EQ).map(r=>r.equip))];
+  const yr=d=>/^(19[89]\d|20[0-4]\d)$/.test(d);
+  const info=eqs.map(e=>{const d=(String(e).match(/\d{3,}/g)||[]).filter(x=>!yr(x));const pc=(String(e).match(/\((\d{1,3})\)/)||[])[1]||"";return {e,d:d[d.length-1]||"",pc,etype:(E.find(r=>r.equip===e)||{}).etype||""};});
+  const W={};
+  const weights=(y,m)=>{const k=y+"-"+m;if(W[k])return W[k];const Pm=P.filter(r=>r.date&&r.date.getFullYear()===y&&r.date.getMonth()===m);
+    const w=info.map(x=>{let q=0;Pm.forEach(r=>{const md=(String(r.mixer).match(/\d{3,}/)||[""])[0];const pp=String(r.pump||"");const pd=/\d{3,}/.test(pp)?(pp.match(/\d{3,}/)||[""])[0]:(pp.match(/\d{1,3}/)||[""])[0];
+      if(x.d&&md===x.d)q+=r.qty;if(x.pc&&pd===x.pc)q+=r.qty;else if(x.d&&pd===x.d)q+=r.qty;});return q;});
+    const t=w.reduce((a,b)=>a+b,0);return W[k]=t?w.map(v=>v/t):w.map(()=>1/Math.max(1,w.length));};
+  const out=[];
+  E.forEach(r=>{const n=Math.round(r.months||0);let parts=[r];
+    if(n>1){parts=[];for(let i=0;i<n;i++){const d=new Date(r.date.getFullYear(),r.date.getMonth()+i,Math.min(r.date.getDate(),28));parts.push({...r,date:d,amount:r.amount/n,dr:r.dr/n,cr:r.cr/n,desc:`${r.desc} (قسط ${i+1}/${n})`,split:1});}}
+    parts.forEach(x=>{if(x.equip===ALLOC_EQ&&info.length){const w=weights(x.date.getFullYear(),x.date.getMonth());info.forEach((q,i)=>{if(w[i]>0)out.push({...x,equip:q.e,etype:q.etype||"خلاطة",amount:x.amount*w[i],dr:x.dr*w[i],cr:x.cr*w[i],desc:`${x.desc} (حصة ${Math.round(w[i]*100)}%)`,split:1});});}
+      else out.push(x);});});
+  return out;}
 function finEmptyMsg(){return `<div class="z-empty"><div class="z-empty-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><b>لا توجد قيود بعد في تبويبي «المبيعات» و«المصروفات»</b><p>الأعمدة جاهزة في الشيت: رقم القيد، التاريخ، إسم الحركة، مدين، دائن، الفرع، البيان${""} — ومركز التكلفة للمصروفات. بمجرد إدخال القيود تظهر الأرقام والتقارير هنا تلقائياً.</p></div>`;}
 /* ---------- ربط المعدة بالإنتاج ---------- */
 const EQ_CATS=["وقود","إطارات","زيوت وتشحيم","قطع غيار","صيانة وإصلاح"];
