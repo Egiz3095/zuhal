@@ -3329,49 +3329,51 @@ function ctlReport(){DRILL=[];const {s,e,ps,pe,cmpL}=rngCtx();const inR=d=>d>=s&
   const recs=(title,L)=>CX.drill("عرض",()=>cxRecShow(title,L,"E"));
   const S=[];const pg=[[],[],[]];
   /* 1) مطابقة الأسمنت */
-  {const ec=E.filter(r=>/اسمنت|أسمنت/.test(r.name+" "+r.sub)&&r.amount>0);const C=DB.C.filter(r=>r.tons>0&&inR(r.date)&&r.date<=lastE);
+  {const raw=E.filter(r=>/اسمنت|أسمنت/.test(r.name+" "+r.sub)&&r.amount>0&&!/نقل/.test(r.desc)&&ctlParse(r).tons);
+   const ec=[...groupBy(raw,r=>r.entry+"|"+dKey(r.date))].map(([k,a])=>({entry:a[0].entry,date:a[0].date,tons:Math.max(...a.map(r=>ctlParse(r).tons)),amount:sum(a,"amount"),rows:a}));
+   const C=DB.C.filter(r=>r.tons>0&&inR(r.date)&&r.date<=lastE);
    const used=new Set(),pairs=[];const near=(a,b,n)=>Math.abs(a-b)<=n*864e5;
-   ec.forEach(x=>{const p=ctlParse(x);let i=C.findIndex((c,j)=>!used.has(j)&&c.entry&&String(c.entry)===String(x.entry)&&near(c.date,x.date,6));
-     if(i<0&&p.tons)i=C.findIndex((c,j)=>!used.has(j)&&Math.abs(c.tons-p.tons)<0.03&&near(c.date,x.date,3));
+   ec.forEach(x=>{let i=C.findIndex((c,j)=>!used.has(j)&&c.entry&&String(c.entry)===String(x.entry)&&near(c.date,x.date,6));
+     if(i<0)i=C.findIndex((c,j)=>!used.has(j)&&!c.entry&&Math.abs(c.tons-x.tons)<0.03&&near(c.date,x.date,3));
      if(i>=0){used.add(i);pairs.push([x,C[i]]);}else pairs.push([x,null]);});
    const noRec=pairs.filter(p=>!p[1]).map(p=>p[0]);const noInv=C.filter((c,j)=>!used.has(j));
-   const priceD=pairs.filter(([x,c])=>c&&ctlParse(x).tprice&&c.price&&Math.abs(ctlParse(x).tprice-c.price)>0.5);
-   const tonsD=pairs.filter(([x,c])=>c&&ctlParse(x).tons&&Math.abs(ctlParse(x).tons-c.tons)>=0.05);
+   const tonsD=pairs.filter(([x,c])=>c&&Math.abs(x.tons-c.tons)>=0.05);
    const tV=noRec.reduce((a,r)=>a+r.amount,0),tC=noInv.reduce((a,c)=>a+(c.rval||c.tons*(c.price||0)),0);
-   S.push(["مطابقة الأسمنت (المصروفات ↔ تبويب الأسمنت)",noRec.length+noInv.length+priceD.length+tonsD.length,tV,`${num(pairs.length-noRec.length)} مطابق من ${num(ec.length)} قيد`]);
-   const rows=[tr(["<b>قيود متطابقة</b>",num(pairs.length-noRec.length),"","✔"],""),
-     tr(["<b>مدفوع ومش مسجّل استلام</b> (قيد مصروف بدون حمولة في تبويب الأسمنت)",`<b class="${noRec.length?"z-n-expired":""}">${num(noRec.length)}</b>`,money(tV),noRec.length?recs("مدفوع بدون استلام",noRec):"—"],noRec.length?"z-r-expired":""),
+   const flat=L=>L.flatMap(x=>x.rows);
+   S.push(["مطابقة الأسمنت (المصروفات ↔ تبويب الأسمنت)",noRec.length+noInv.length+tonsD.length,tV+tC,`${num(pairs.length-noRec.length)} حمولة مطابقة من ${num(ec.length)}`]);
+   const mt=[...groupBy([...ec.map(x=>({m:mKey(x.date),e:x.tons,c:0})),...C.map(c=>({m:mKey(c.date),e:0,c:c.tons}))],o=>o.m)].sort((x,y)=>x[0]<y[0]?-1:1);
+   const rows=[tr(["<b>حمولات متطابقة</b>",num(pairs.length-noRec.length),money(sum(pairs.filter(p=>p[1]).map(p=>p[0]),"amount")),"✔"],""),
+     tr(["<b>مدفوع ومش مسجّل استلام</b> (قيد مصروف بدون حمولة في تبويب الأسمنت)",`<b class="${noRec.length?"z-n-expired":""}">${num(noRec.length)}</b>`,money(tV),noRec.length?recs("مدفوع بدون استلام",flat(noRec)):"—"],noRec.length?"z-r-expired":""),
      tr(["<b>مستلم ومش مسجّل مصروف</b> (حمولة بدون قيد)",`<b class="${noInv.length?"z-n-near":""}">${num(noInv.length)}</b>`,money(tC),noInv.length?CX.drill("عرض",()=>cxRecShow("مستلم بدون قيد",noInv,"C")):"—"],noInv.length?"z-r-near":""),
-     tr(["<b>فرق في سعر الطن</b> بين القيد والتبويب",num(priceD.length),money(priceD.reduce((a,[x,c])=>a+(ctlParse(x).tprice-c.price)*c.tons,0)),priceD.length?recs("فرق سعر الطن",priceD.map(p=>p[0])):"—"],priceD.length?"z-r-near":""),
-     tr(["<b>فرق في الكمية</b> (≥ 0.05 طن)",num(tonsD.length),"",tonsD.length?recs("فرق الكمية",tonsD.map(p=>p[0])):"—"],tonsD.length?"z-r-near":"")];
-   pg[0].push(card("مطابقة الأسمنت",table(["البند","العدد","المبلغ ر.س",""],rows)+`<div class="z-emptyline">المطابقة برقم القيد (العمود اللي في تبويب الأسمنت)، وإلا بالكمية والتاريخ (±3 أيام). الحمولات بعد آخر قيد مصروفات (${fmtDate(lastE)}) مستبعدة.</div>`,true));}
+     tr(["<b>فرق في الكمية</b> بين القيد والتبويب (≥ 0.05 طن)",num(tonsD.length),"",tonsD.length?recs("فرق الكمية",flat(tonsD.map(p=>p[0]))):"—"],tonsD.length?"z-r-near":"")];
+   pg[0].push(card("مطابقة الأسمنت",table(["البند","العدد","المبلغ ر.س",""],rows)+table(["الشهر","طن في المصروفات","طن في تبويب الأسمنت","الفرق"],mt.map(([m,a])=>{const e1=sum(a,"e"),c1=sum(a,"c"),d=e1-c1;return tr([mLabel(m),num(e1,2),num(c1,2),`<b class="${Math.abs(d)>=0.5?"z-neg":""}">${Math.abs(d)<0.5?"✔":CX.sg(d,2)}</b>`],Math.abs(d)>=0.5?"z-r-near":"");}))+`<div class="z-emptyline">المطابقة برقم القيد (عمود «رقم القيد» في تبويب الأسمنت)، وإلا بالكمية والتاريخ (±3 أيام). سطور القيد الواحد (الحمولة + الرسوم) بتتجمع كحمولة واحدة.</div>`,true));}
   /* 2) مطابقة المحروقات */
   {const ms=[];let m0=new Date(s.getFullYear(),s.getMonth(),1);const end=e<lastE?e:lastE;while(m0<=end){ms.push(m0);m0=new Date(m0.getFullYear(),m0.getMonth()+1,1);}
-   let bad=0,badA=0;const rows=ms.map(m=>{const a=m,b=new Date(m.getFullYear(),m.getMonth()+1,0);const ex=sum(E.filter(r=>r.cat==="وقود"&&r.date>=a&&r.date<=b),"amount");const fv=sum(DB.F.filter(r=>r.date>=a&&r.date<=b),"value");const fx=exV(fv);
-     const ref=Math.abs(ex-fv)<Math.abs(ex-fx)?fv:fx;const d=ex-ref;const pc=ref?d/ref:0;const flag=Math.abs(pc)>0.05&&Math.abs(d)>500;if(flag){bad++;badA+=Math.abs(d);}
-     return tr([`<b>${mLabel(mKey(m))}</b>`,money(ex),money(fv),money(fx),`<b class="${flag?"z-neg":""}">${CX.sg(d,0)}</b>`,ref?`<span class="${flag?"z-neg":""}">${pct(pc)}</span>`:"—"],flag?"z-r-near":"");});
+   let bad=0,badA=0;const rows=ms.map(m=>{const a=m,b=new Date(m.getFullYear(),m.getMonth()+1,0);const ex=sum(E.filter(r=>r.cat==="وقود"&&r.date>=a&&r.date<=b&&/محط|مسحوبات الديزل|مسحوبات ديزل/.test(r.desc)),"amount");const part=b>lastE;const fv=sum(DB.F.filter(r=>r.date>=a&&r.date<=b),"value");const fx=exV(fv);
+     const ref=Math.abs(ex-fv)<Math.abs(ex-fx)?fv:fx;const d=ex-ref;const pc=ref?d/ref:0;const flag=!part&&Math.abs(pc)>0.05&&Math.abs(d)>500;if(flag){bad++;badA+=Math.abs(d);}
+     return tr([`<b>${mLabel(mKey(m))}</b>${part?" <small>(لسه ماتقفلش)</small>":""}`,money(ex),money(fv),money(fx),`<b class="${flag?"z-neg":""}">${CX.sg(d,0)}</b>`,ref?`<span class="${flag?"z-neg":""}">${pct(pc)}</span>`:"—"],flag?"z-r-near":"");});
    S.push(["مطابقة المحروقات الشهرية",bad,badA,`${num(ms.length)} شهر`]);
-   pg[0].push(card("مطابقة المحروقات (المصروفات ↔ تبويب المحروقات)",table(["الشهر","الوقود في المصروفات","تبويب المحروقات (شامل الضريبة)","بعد خصم الضريبة","الفرق","%"],rows)+`<div class="z-emptyline">الفرق محسوب قدام الأقرب (شامل أو بدون الضريبة). الشهر بيتعلّم لو الفرق أكبر من 5% و500 ر.س.</div>`,true));}
+   pg[0].push(card("مطابقة المحروقات (المصروفات ↔ تبويب المحروقات)",table(["الشهر","مسحوبات المحطات في المصروفات","تبويب المحروقات (شامل الضريبة)","بعد خصم الضريبة","الفرق","%"],rows)+`<div class="z-emptyline">بنقارن قيود «مسحوبات الديزل من المحطات» بس (مش الشراء النقدي والصرف الداخلي). الفرق محسوب قدام الأقرب (شامل أو بدون الضريبة). الشهر بيتعلّم لو الفرق أكبر من 5% و500 ر.س.</div>`,true));}
   /* 3) التكرار المحتمل */
   {const g=new Map();OP.forEach(r=>{const p=ctlParse(r);if(!p.inv||p.inv.length<4||!p.vendor||p.vendor.indexOf("داخلية")>=0)return;const k=p.vendor+"|"+p.inv;(g.get(k)||g.set(k,[]).get(k)).push(r);});
    const dup=[...g].filter(([,a])=>new Set(a.map(r=>r.entry+"|"+dKey(r.date)+"|"+r.name)).size>1);
-   const g2=new Map();OP.filter(r=>r.amount>=500).forEach(r=>{const k=ctlNorm(ctlParse(r).s).replace(/\d+/g,"#")+"|"+r.amount.toFixed(2)+"|"+r.center;(g2.get(k)||g2.set(k,[]).get(k)).push(r);});
+   const g2=new Map();OP.filter(r=>r.amount>=500).forEach(r=>{const t=ctlNorm(ctlParse(r).s);if(!/\d{4,}/.test(t.replace(/20\d\d/g,"")))return;const k=t+"|"+r.amount.toFixed(2);(g2.get(k)||g2.set(k,[]).get(k)).push(r);});
    const dup2=[...g2].filter(([,a])=>{if(a.length<2)return false;const es=new Set(a.map(r=>r.entry+"|"+r.name));if(es.size<2)return false;const ds=a.map(r=>+r.date).sort((x,y)=>x-y);return ds.some((d,i)=>i&&d-ds[i-1]<=30*864e5)&&!/شهري|شهر|ايجار|إيجار|راتب|رواتب|تامين|تأمين/.test(a[0].desc);});
-   const L=[...dup.map(([k,a])=>({t:"نفس رقم الفاتورة في أكتر من قيد",k:k.replace("|"," — فاتورة "),a})),...dup2.map(([k,a])=>({t:"نفس البيان والمبلغ في قيدين خلال 30 يوم",k:ctlParse(a[0]).s.slice(0,60),a}))];
+   const L=[...dup.map(([k,a])=>({t:"نفس رقم الفاتورة في أكتر من قيد",k:k.replace("|"," — فاتورة "),a})),...dup2.map(([k,a])=>({t:"نفس البيان (بنفس رقم المرجع) والمبلغ في قيدين",k:ctlParse(a[0]).s.slice(0,60),a}))];
    const amt=L.reduce((x,o)=>x+o.a.slice(1).reduce((y,r)=>y+r.amount,0),0);
    S.push(["تكرار محتمل (دفع مرتين)",L.length,amt,""]);
    pg[1].push(card(`التكرار المحتمل (${num(L.length)})`,L.length?table(["النوع","المورد / البيان","القيود","التواريخ","المبلغ الزيادة المحتمل",""],L.slice(0,25).map(o=>tr([`<span class="z-tag">${o.t}</span>`,`<b>${esc(o.k)}</b>`,num(o.a.length),esc([...new Set(o.a.map(r=>fmtDate(r.date)))].join(" • ")),`<b class="z-neg">${money(o.a.slice(1).reduce((y,r)=>y+r.amount,0))}</b>`,recs(o.k,o.a)],"z-r-expired"))):`<div class="z-emptyline">✔ مافيش فواتير متكررة في الفترة.</div>`,true));}
   /* 4) قيود عكسية من غير أصل */
-  {const cr=OP.filter(r=>r.amount<0&&!/تحصيل/.test(r.center));const all=ctlE();
+  {const cr=OP.filter(r=>r.amount<=-100&&r.cat!=="مواد خام"&&!/تحصيل/.test(r.center)&&!/اشعار خصم|إشعار خصم|خصم مكتسب|اقفال|إقفال|فروق الهلل/.test(r.desc));const all=ctlE();
    const orphan=cr.filter(c=>!all.some(r=>r.amount>0&&Math.abs(r.amount+c.amount)<0.01&&r.date<=c.date&&c.date-r.date<=180*864e5));
    S.push(["قيود دائنة (مرتجع/خصم) من غير القيد الأصلي",orphan.length,orphan.reduce((a,r)=>a-r.amount,0),`من ${num(cr.length)} قيد دائن`]);
    if(orphan.length)pg[1].push(card(`قيود دائنة بدون قيد أصلي مطابق (${num(orphan.length)})`,table(["التاريخ","القيد","البيان","المركز","المبلغ",""],orphan.slice(0,15).map(r=>tr([fmtDate(r.date),esc(r.entry),`<span class="z-desc">${esc(ctlParse(r).s.slice(0,70))}</span>`,esc(r.center),`<b>${money(r.amount)}</b>`,recs("قيد دائن",[r])],"z-r-near")))+`<div class="z-emptyline">دي قيود بالسالب (مرتجع، خصم، تسوية) مالقيتلهاش قيد مدين بنفس المبلغ خلال 180 يوم قبلها — اتأكد إنها مش تسوية لقيد اتسجل بمبلغ مختلف.</div>`,true));}
   /* 5) مبالغ شاذة */
-  {const g=groupBy(ctlE().filter(r=>r.amount>0&&!NONOP.includes(r.ctype)&&!/مواد خام/.test(r.cat)),r=>r.cat+"|"+r.sub);const L=[];
-   g.forEach((a,k)=>{if(a.length<8)return;const v=a.map(r=>r.amount).sort((x,y)=>x-y);const med=v[Math.floor(v.length/2)];a.filter(r=>inR(r.date)&&r.amount>=Math.max(3000,med*6)).forEach(r=>L.push({r,med,k,x:r.amount/med}));});
+  {const g=groupBy(ctlE().filter(r=>r.amount>0&&!NONOP.includes(r.ctype)&&!/مواد خام/.test(r.cat)),r=>r.cat+"|"+r.sub+"|"+ctlNorm(ctlParse(r).s).replace(/[\d.,*×\-:\/]+/g," ").replace(/(يناير|فبراير|مارس|ابريل|إبريل|مايو|يونيو|يوليو|اغسطس|أغسطس|سبتمبر|اكتوبر|أكتوبر|نوفمبر|ديسمبر)/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,3).join(" "));const L=[];
+   g.forEach((a,k)=>{if(a.length<6)return;const v=a.map(r=>r.amount).sort((x,y)=>x-y);const med=v[Math.floor(v.length/2)];a.filter(r=>inR(r.date)&&r.amount>=Math.max(3000,med*6)).forEach(r=>L.push({r,med,k,x:r.amount/med}));});
    L.sort((a,b)=>b.r.amount-a.r.amount);
    S.push(["مبالغ شاذة عن المعتاد لنفس البند",L.length,L.reduce((a,o)=>a+o.r.amount,0),"≥ 6× الوسيط و3,000 ر.س"]);
-   pg[1].push(card(`مبالغ شاذة (${num(L.length)})`,L.length?table(["التاريخ","البند","البيان","المعدة","المبلغ","المعتاد (الوسيط)","المضاعف"],L.slice(0,15).map(o=>tr([fmtDate(o.r.date),esc(o.k.replace("|"," / ")),`<span class="z-desc">${esc(ctlParse(o.r).s.slice(0,70))}</span>`,esc(o.r.equip==="غير مرتبط بمعدة"?"—":o.r.equip),`<b>${money(o.r.amount)}</b>`,money(o.med),`<b class="z-neg">×${num(o.x,1)}</b>`],"z-r-near"))):`<div class="z-emptyline">✔ مافيش مبالغ شاذة.</div>`,true));}
+   pg[1].push(card(`مبالغ شاذة (${num(L.length)})`,L.length?table(["التاريخ","البند","البيان","المعدة","المبلغ","المعتاد (الوسيط)","المضاعف"],L.slice(0,15).map(o=>tr([fmtDate(o.r.date),esc(o.k.split("|").slice(0,2).join(" / ")),`<span class="z-desc">${esc(ctlParse(o.r).s.slice(0,70))}</span>`,esc(o.r.equip==="غير مرتبط بمعدة"?"—":o.r.equip),`<b>${money(o.r.amount)}</b>`,money(o.med),`<b class="z-neg">×${num(o.x,1)}</b>`],"z-r-near"))):`<div class="z-emptyline">✔ مافيش مبالغ شاذة.</div>`,true));}
   /* 6) الموردون */
   {const V=new Map();OP.forEach(r=>{const v=ctlParse(r).vendor;if(!v)return;(V.get(v)||V.set(v,[]).get(v)).push(r);});
    const L=[...V].map(([k,a])=>({k,a,t:sum(a,"amount")})).sort((x,y)=>y.t-x.t);const tot=L.reduce((a,o)=>a+o.t,0);const mx=Math.max(1,...L.map(o=>o.t));const cov=OP.length?OP.filter(r=>ctlParse(r).vendor).length/OP.length:0;
