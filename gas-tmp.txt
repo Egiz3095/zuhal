@@ -685,6 +685,8 @@ function runSales_(opt) {
 
     // 4) الكتابة
     const oldN = out.getLastRow() - 1;
+    const fmt = { 'الضغط': '0', 'الكمية': '0.##', 'سعر المتر': '#,##0.00', 'دائن': '#,##0.00', 'مدين': '#,##0.00', 'التاريخ': 'yyyy-mm-dd', 'رقم القيد': '0' };
+    if (V.length) Object.keys(fmt).forEach(c => { if (H[c] != null) out.getRange(2, H[c] + 1, V.length, 1).setNumberFormat(fmt[c]); });
     if (V.length) { out.getRange(2, 1, V.length, width).setValues(V); recolor_(out, V, H); }
     if (oldN > V.length) out.deleteRows(V.length + 2, oldN - V.length);
     if (parsed.length) { raw.clearContents(); raw.getRange(1, 1).setValue(SRAW_HINT); }
