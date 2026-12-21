@@ -498,6 +498,14 @@ html[data-theme="dark"] .report-list .report-item{border-inline-start-color:rgba
 .reports-collapsed .report-list .report-item.amc-rg-hide{display:flex!important}
 /* حذف مربع البحث من عمود التقارير */
 .amc-rs-search,.z-rs-empty{display:none!important}
+.z-apk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 14px}
+.z-apk-i{background:var(--card,#fff);border:1px solid var(--line,#e3e8f0);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;border-top:3px solid var(--gold,#d6a84b)}
+.z-apk-i span{font-size:12px;color:var(--muted)}.z-apk-i b{font-size:17px}.z-apk-i small{font-size:11px;color:var(--muted)}
+.z-apk-s .z-apk-i b{font-size:14px}.z-apn{font-size:11px;color:var(--muted);font-weight:500;margin-inline-start:8px}
+.z-aph{margin:12px 0 4px;font-size:13px;color:var(--primary,#1f3a6d)}
+.z-apsig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:30px 0 10px;break-inside:avoid}
+.z-apsig>div{display:flex;flex-direction:column;gap:6px;text-align:center}.z-apsig span{font-weight:800}.z-apsig i{display:block;border-bottom:1px solid #9aa6b8;height:44px}.z-apsig small{color:var(--muted)}
+@media print{.z-apk-i{border:0.3mm solid #c9d2df!important;padding:2mm 3mm!important}.z-apk-i b{font-size:11pt!important}}
 </style>
 <style id="zahal-extra">.z-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .z-expired{background:var(--red-soft);color:var(--red)}.z-near{background:var(--amber-soft);color:var(--amber)}.z-valid{background:var(--green-soft);color:var(--green)}
@@ -1436,10 +1444,11 @@ tr.z-r-expired>td:first-child{box-shadow:inset -4px 0 0 #d9534f}tr.z-r-near>td:f
         <button class="report-item" type="button" data-r="weekly" data-amc-group="periodic"><span class="report-icon"><svg class="amc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"></path><path d="M15 8h5v5"></path></svg></span><span><strong>التقرير الأسبوعي</strong><em class="amc-rs-badge">أسبوعي</em><span>حركة الأسبوع (السبت–الجمعة) وتراكم الشهر</span></span><b class="report-arrow">‹</b></button>
         <button class="report-item" type="button" data-r="daily" data-amc-group="periodic"><span class="report-icon"><svg class="amc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"></path><path d="M15 8h5v5"></path></svg></span><span><strong>التقرير اليومي</strong><em class="amc-rs-badge">يومي</em><span>حركة اليوم وتراكم الشهر حتى تاريخه</span></span><b class="report-arrow">‹</b></button>
 
-        <div class="amc-report-group amc-rg" data-g="fin" role="button" tabindex="0" aria-expanded="true"><span class="amc-rg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.6"></circle></svg></span><span class="amc-rg-t">التقارير المالية</span><span class="amc-rg-n">4</span><span class="amc-rg-car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+        <div class="amc-report-group amc-rg" data-g="fin" role="button" tabindex="0" aria-expanded="true"><span class="amc-rg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.6"></circle></svg></span><span class="amc-rg-t">التقارير المالية</span><span class="amc-rg-n">5</span><span class="amc-rg-car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span></div>
         <button class="report-item" type="button" data-r="revenue" data-amc-group="fin"><span class="report-icon"><svg class="amc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg></span><span><strong>تقرير الإيرادات</strong><span>المبيعات حسب الشهر والحركة والفرع</span></span><b class="report-arrow">‹</b></button>
         <button class="report-item" type="button" data-r="expenses" data-amc-group="fin"><span class="report-icon"><svg class="amc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10"></path><path d="M17 8v9H8"></path></svg></span><span><strong>تقرير المصروفات</strong><span>حسب مركز التكلفة والحركة</span></span><b class="report-arrow">‹</b></button>
         <button class="report-item" type="button" data-r="pnl" data-amc-group="fin"><span class="report-icon"><svg class="amc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M6 7h12"></path><path d="M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"></path></svg></span><span><strong>الأرباح والخسائر</strong><em class="amc-rs-badge">مالي</em><span>الصافي الشهري وتكلفة وربح المتر</span></span><b class="report-arrow">‹</b></button>
+        <button class="report-item" type="button" data-r="appr" data-amc-group="fin"><span class="report-icon"><svg class="amc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="m9 14 2 2 4-4"></path></svg></span><span><strong>اعتماد المصروفات</strong><em class="amc-rs-badge">جديد</em><span>ملخص، مراكز التكلفة، التكاليف المباشرة، التوقيعات</span></span><b class="report-arrow">‹</b></button>
         <button class="report-item" type="button" data-r="ctl" data-amc-group="fin"><span class="report-icon"><svg class="amc-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path><path d="m8 11 2 2 4-4"></path></svg></span><span><strong>الرقابة المالية</strong><em class="amc-rs-badge">جديد</em><span>مطابقات، تكرار، شاذ، موردين وأسعار، متكرر ناقص</span></span><b class="report-arrow">‹</b></button>
 
         <div class="amc-report-group amc-rg" data-g="prod" role="button" tabindex="0" aria-expanded="true"><span class="amc-rg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="M3 8l9 5 9-5M12 13v8"></path></svg></span><span class="amc-rg-t">الإنتاج والمواد</span><span class="amc-rg-n">3</span><span class="amc-rg-car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span></div>
@@ -2056,6 +2065,7 @@ const REPORTS={
   revenue:{t:"تقرير الإيرادات",d:"المبيعات حسب الشهر والحركة والفرع"},
   expenses:{t:"تقرير المصروفات",d:"المصروفات حسب التصنيف والتصنيف الفرعي ونوع التكلفة والمعدة"},
   equip:{t:"تكلفة المعدات",d:"مصروفات كل معدة حسب التصنيف مع تكلفة المتر المكعب والنقلة"},
+  appr:{t:"اعتماد المصروفات",d:"تقرير اعتماد شامل: ملخص، مراكز التكلفة صفحة صفحة، التكاليف المباشرة، ملاحظات المراجعة والتوقيعات"},
   ctl:{t:"الرقابة المالية",d:"مطابقة الأسمنت والمحروقات، التكرار، الشاذ، الموردين وأسعار القطع، المتكرر الناقص، والتعديلات الإدارية"},
   pnl:{t:"الأرباح والخسائر",d:"الإيرادات ناقص المصروفات وصافي التشغيل الشهري وتكلفة المتر"},
   fuel:{t:"تقرير المحروقات",d:"التكلفة حسب مركز التكلفة والمجموعة وتكلفة المتر"},
@@ -2077,7 +2087,7 @@ function openReport(id,keep){
   document.querySelectorAll(".report-item").forEach(b=>b.classList.toggle("active",b.dataset.r===id));
   $("reportTitle").textContent=r.t;$("reportDescription").textContent=r.d;
   $("reportWorkspace").hidden=false;document.querySelector(".page-shell").classList.add("z-report-open");
-  if(!RS.from&&!RS.to){const f=getFilters();if(["exec","revenue","expenses","pnl","prod","fleet","cement","materials","bench","ctl"].includes(id)&&!f.from&&!f.to){RS.from=`${DB.maxD.getFullYear()}-01-01`;RS.to=dKey(DB.maxD);}else{RS.from=f.from;RS.to=f.to;}}
+  if(!RS.from&&!RS.to){const f=getFilters();if(["exec","revenue","expenses","pnl","prod","fleet","cement","materials","bench","ctl","appr"].includes(id)&&!f.from&&!f.to){RS.from=`${DB.maxD.getFullYear()}-01-01`;RS.to=dKey(DB.maxD);}else{RS.from=f.from;RS.to=f.to;}}
   if(!RS.month)RS.month=mKey(DB.maxD);if(!RS.day)RS.day=dKey(DB.maxD);
   drawReport();window.scrollTo({top:0,behavior:"smooth"});pushRecent(id);revealActive();
 }
@@ -2145,10 +2155,10 @@ function mixerRows(P){return [...groupBy(P,r=>r.mixer)].map(([m,rs])=>{const q=s
 let KEEP_TB=false;
 function drawReport(){
   const id=CUR;let h="";const _tb=toolbar;if(KEEP_TB){toolbar=()=>{};}
-  if(["exec","prod","fleet","cement","materials","fuel","water","revenue","expenses","pnl","equip","bench","ctl"].includes(id))toolbar("range");
+  if(["exec","prod","fleet","cement","materials","fuel","water","revenue","expenses","pnl","equip","bench","ctl","appr"].includes(id))toolbar("range");
   else if(id==="cmpx")toolbar("cx");else if(id==="cmp")toolbar("cmp");else if(id==="yoy")toolbar("yoy");
   else if(id==="monthly")toolbar("month");else if(id==="daily"||id==="weekly")toolbar("day");else if(DOC_REPORTS.includes(id))toolbar("df");else toolbar("none");
-  if(id==="exec")h=execReport();if(id==="ctl")h=ctlReport();
+  if(id==="exec")h=execReport();if(id==="ctl")h=ctlReport();if(id==="appr")h=aprReport();
   if(id==="cmpx")h=cxReport();if(id==="cmp")h=cmpReport();if(id==="yoy")h=yoyReport();if(id==="bench")h=benchReport();
   if(id==="exec_old"){const d=rangeData();const al=docAlerts();
     h=`<div class="report-note">الفترة: <b>${rangeLabel()}</b></div>`+prodKpis(d)+`<div class="report-grid">`+card("الأداء الشهري",monthlyTableHtml(d),true)+
@@ -2250,12 +2260,12 @@ function equipReport(){
 /* ---------- ورقة الغلاف ---------- */
 const COVER={exec:["Executive Summary Report","EX"],monthly:["Monthly Operations Report","MR"],daily:["Daily Operations Report","DR"],weekly:["Weekly Operations Report","WR"],prod:["Production Report","PR"],fleet:["Mixers & Drivers Report","FL"],
   cement:["Cement Reconciliation Report","CM"],fuel:["Fuel Cost Report","FU"],water:["Water Truck Report","WT"],veh:["Vehicle Documents Report","VD"],gov:["Government Documents Report","GD"],
-  ctl:["Financial Controls Report","FC"],comp:["Compliance Center Report","CC"],vready:["Fleet Readiness Report","FR"],follow:["Renewals Follow-up Report","FW"],dq:["Data Quality Report","DQ"],revenue:["Revenue Report","RV"],expenses:["Expenses Report","EP"],pnl:["Profit & Loss Report","PL"],equip:["Equipment Cost Report","EQ"],cmpx:["Comparison Report","CX"],cmp:["Period Comparison Report","CP"],yoy:["Year over Year Report","YY"],bench:["Fleet Benchmark Report","BM"],materials:["Raw Materials Report","RM"]};
+  ctl:["Financial Controls Report","FC"],appr:["Expense Approval Report","EA"],comp:["Compliance Center Report","CC"],vready:["Fleet Readiness Report","FR"],follow:["Renewals Follow-up Report","FW"],dq:["Data Quality Report","DQ"],revenue:["Revenue Report","RV"],expenses:["Expenses Report","EP"],pnl:["Profit & Loss Report","PL"],equip:["Equipment Cost Report","EQ"],cmpx:["Comparison Report","CX"],cmp:["Period Comparison Report","CP"],yoy:["Year over Year Report","YY"],bench:["Fleet Benchmark Report","BM"],materials:["Raw Materials Report","RM"]};
 function refCode(code,id){let d;if(id==="weekly")d=dKey(weekRange(RS.day||dKey(DB.maxD)).e).replace(/-/g,"");else if(id==="daily"&&RS.day)d=RS.day.replace(/-/g,"");else if(id==="monthly"&&RS.month)d=RS.month.replace(/-/g,"");
   else if(["veh","gov","follow","dq"].includes(id))d=dKey(today()).replace(/-/g,"");else d=(RS.to||(DB?dKey(DB.maxD):dKey(new Date()))).replace(/-/g,"");return `ZRM-${code}-${d}`;}
 function printStamp(){const nw=new Date();return `تاريخ الطباعة: ${fmtDate(nw)} — ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;}
 function fillCover(title,period,items){const c=document.querySelector(".z-cover");if(!c)return;
-  {const dy=c.querySelector(".z-cv-day");if(["daily","weekly","monthly",...["exec","revenue","expenses","pnl","prod","fleet","cement","materials","ctl"]].includes(CUR)){const W=["exec","revenue","expenses","pnl","prod","fleet","cement","materials","ctl"].includes(CUR)?{s:RS.from?toDate(RS.from):new Date(DB.maxD.getFullYear(),0,1),e:RS.to?toDate(RS.to):new Date(+DB.maxD),ex:1}:CUR==="weekly"?weekRange(RS.day||dKey(DB.maxD)):CUR==="monthly"?(()=>{const [y,m]=(RS.month||mKey(DB.maxD)).split("-").map(Number);return {s:new Date(y,m-1,1),e:new Date(y,m,0),mo:1};})():null;const t=W?W.e:toDate(RS.day||dKey(DB.maxD));const F=new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"});const Fm=new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{month:"long",year:"numeric"});const g=W&&W.ex?`الفترة\nمن \u2066${fmtDate(W.s)}\u2069 إلى \u2066${fmtDate(W.e)}\u2069`:W&&W.mo?`${Fm.format(W.s)}\nمن \u2066${fmtDate(W.s)}\u2069 إلى \u2066${fmtDate(W.e)}\u2069`:W?`الأسبوع ${weekNo(W.s)}\nمن ${F.format(W.s)}\nإلى ${F.format(W.e)}`:F.format(t);let hj="";try{const H=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"});hj=W&&(W.mo||W.ex)?`${H.format(W.s)} — ${H.format(W.e)}`:H.format(t);}catch(e){}
+  {const dy=c.querySelector(".z-cv-day");if(["daily","weekly","monthly",...["exec","revenue","expenses","pnl","prod","fleet","cement","materials","ctl","appr"]].includes(CUR)){const W=["exec","revenue","expenses","pnl","prod","fleet","cement","materials","ctl","appr"].includes(CUR)?{s:RS.from?toDate(RS.from):new Date(DB.maxD.getFullYear(),0,1),e:RS.to?toDate(RS.to):new Date(+DB.maxD),ex:1}:CUR==="weekly"?weekRange(RS.day||dKey(DB.maxD)):CUR==="monthly"?(()=>{const [y,m]=(RS.month||mKey(DB.maxD)).split("-").map(Number);return {s:new Date(y,m-1,1),e:new Date(y,m,0),mo:1};})():null;const t=W?W.e:toDate(RS.day||dKey(DB.maxD));const F=new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"});const Fm=new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{month:"long",year:"numeric"});const g=W&&W.ex?`الفترة\nمن \u2066${fmtDate(W.s)}\u2069 إلى \u2066${fmtDate(W.e)}\u2069`:W&&W.mo?`${Fm.format(W.s)}\nمن \u2066${fmtDate(W.s)}\u2069 إلى \u2066${fmtDate(W.e)}\u2069`:W?`الأسبوع ${weekNo(W.s)}\nمن ${F.format(W.s)}\nإلى ${F.format(W.e)}`:F.format(t);let hj="";try{const H=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"});hj=W&&(W.mo||W.ex)?`${H.format(W.s)} — ${H.format(W.e)}`:H.format(t);}catch(e){}
      c.querySelector(".z-cv-dayg").textContent=g;c.querySelector(".z-cv-dayh").textContent=hj;dy.style.display="";}else dy.style.display="none";
    if(CUR==="cmp"||CUR==="cmpx"&&(RS.cxT==="period"||RS.cxM==="two")&&RS.cxT!=="years"){const r=cmpRanges();c.querySelector(".z-cv-dayg").textContent=`الفترة (أ)\nمن \u2066${fmtDate(r.A[0])}\u2069 إلى \u2066${fmtDate(r.A[1])}\u2069\nمقابل الفترة (ب)\nمن \u2066${fmtDate(r.B[0])}\u2069 إلى \u2066${fmtDate(r.B[1])}\u2069`;c.querySelector(".z-cv-dayh").textContent="";dy.style.display="";}
    if(CUR==="cmpx"&&RS.cxT==="years"){c.querySelector(".z-cv-dayg").textContent=periodLabel("yoy");c.querySelector(".z-cv-dayh").textContent="";dy.style.display="";}
@@ -3407,6 +3417,116 @@ function ctlReport(){DRILL=[];const {s,e,ps,pe,cmpL}=rngCtx();const inR=d=>d>=s&
   h+=`</div></div>`;
   pg.forEach(p=>{if(p.length)h+=`<div class="report-grid z-daily-grid z-dpage z-wk">${p.join("")}</div>`;});
   return h+"<!--NOSUM-->";}
+/* ===================== اعتماد المصروفات ===================== */
+const APR_PDF_H1={total:4160621.78,from:"2026-01-01",to:"2026-06-30",months:{"2026-01":829973.29,"2026-02":675241.72,"2026-03":604342.83,"2026-04":686656.76,"2026-05":577691.08,"2026-06":786716.10},
+  centers:{"مواد خام زحل":2820050.14,"مركز عمومية زحل للخرسانة الجاهزة":388870.64,"مركز تشغيلية زحل للخرسانة الجاهزة":333167.20,"محروقات سيارات ومعدات زحل":216853.71,"مضخة إفيكو 2010 أبيض أ ق ل 9545":105809.59,"مضخة إفيكو 2007 أحمر أ و س 4690":70104.64,"خلاطة إفكو رقم 3004":50913.67,"الخلاطة المركزية":39502.83,"شيول دايو 250":31330.10,"خلاطة مرسيدس أزرق 2002 أ ط ب 6102":26780.03,"خلاطة رقم 2712":24520.35,"خلاطة رقم 9298":20491.21,"صيانات أخرى زحل":7949.24,"سيارة شفروليه كلورادو 2016 أ و م 2619":7600.70,"خلاطة زومليون 2025 - لوحة رقم ب ق أ 4137":7034.69,"خلاطة زومليون 2025 - لوحة رقم ب ق أ 4138":6856.21,"مركز مصروفات تحصيل زحل":1361.05,"صيانة وتشغيل الهزازات":708.78,"خلاطة مرسيدس أبيض 2001 أ ط ب 6133":552.00,"سيارة هايلوكس 2016 لوحة رقم ب ب ى 4568":165.00},
+  groups:{"الأسمنت":1487308.10,"البطحاء":758930.00,"البحص":455614.04,"المياه":118198.00,"الصيانة والمعدات":400319.04,"العمومية والإدارية":388870.64,"التشغيلية":333167.20,"المحروقات":216853.71,"التحصيل":1361.05}};
+const APR_GRP_DESC={"الأسمنت":"شراء الأسمنت وخدمات نقله بعد الإشعارات الدائنة.","البطحاء":"توريد ونقل البطحاء للإنتاج.","البحص":"توريد ونقل البحص من الكسارات.","المياه":"توريد ونقل مياه الإنتاج.","مواد أخرى":"مواد إنتاج لم يحدد البيان نوعها.",
+  "الصيانة والمعدات":"صيانة الخلاطات والمضخات والشيول والسيارات والمحطة.","العمومية والإدارية":"حصة المكتب الرئيسي، الإيجارات، السكن، الإقامات والرخص والفواتير.","التشغيلية":"الرواتب والإضافي والإعاشة والتنظيف ومصروفات التشغيل المباشرة.",
+  "المحروقات":"ديزل وبنزين المعدات والسيارات.","التحصيل":"عمولات التحصيل الشبكي والخصومات.","الأصول الثابتة":"شراء/بيع أصول رأسمالية — خارج تكلفة التشغيل."};
+const APR_MAT=["الأسمنت","البطحاء","البحص","المياه","مواد أخرى"];
+function aprMat_(r){const s=ctlNorm(ctlStrip(r.desc));
+  if(/(^| )(ماء|مياه)( |$)|رد ماء|ردود ماء|وايت/.test(s))return "المياه";
+  if(/بطحاء|بطحا|بطحه/.test(s))return "البطحاء";
+  if(/بحص|حصي|حصى|كساره|كسارة|ركام|زلط/.test(s))return "البحص";
+  if(/اسمنت|شحبل|مستوره|اشعار خصم|طن/.test(s)||/اسمنت/.test(ctlNorm(r.sub+" "+r.name)))return "الأسمنت";
+  const sb=ctlNorm(r.sub);if(/بطحا/.test(sb))return "البطحاء";if(/بحص/.test(sb))return "البحص";return "مواد أخرى";}
+function aprGrp(r){if(r._ag)return r._ag;const c=r.center||"";let g;
+  if(/مواد خام/.test(c)||(r.cat==="مواد خام"&&!/تحصيل|الخلاطة المركزية/.test(c)))g=aprMat_(r);
+  else if(/محروقات/.test(c))g="المحروقات";else if(/تشغيلي/.test(c))g="التشغيلية";else if(/عمومي/.test(c))g="العمومية والإدارية";
+  else if(/تحصيل/.test(c))g="التحصيل";else if(/ثابت|رأسمال/.test(c)||r.ctype==="رأسمالية")g="الأصول الثابتة";else g="الصيانة والمعدات";
+  return r._ag=g;}
+const APR_RULES={
+  "الصيانة والمعدات":[["وقود",/ديزل|بنزين|محروقات/],["محرك وجير ونقل حركة",/جير|جيربوكس|دفرنس|ترس|تروس|كرونه|كردان|عمود عكس|فخذه|مكينه|محرك|بخاخ|تايمن|دزق|وش سلندر|راس مكينه|طرمبه ديزل/],
+    ["فلاتر",/فلتر|فلاتر/],["إطارات وبنشر",/كفر|كفرات|اطار|بنشر|رقعه|جنط|لستك|\d{3}\/\d{2}/],["فرامل وكلتش",/فرامل|فحمه|كلتش|هوب|تيل|قماش|اسطوانه فرامل/],
+    ["تعليق ودركسون",/سوست|ريشه|جلب|توازن|مساعد|دركسون|عفش|مقص|بيضه/],["كهرباء وحساسات",/كهرب|بطاري|دينمو|سلف|حساس|فيوز|اسلاك|سلك|لمبه|كشاف|انار|كمبيوتر|كنترول|مكيف|فريون/],
+    ["هيدروليك وخراطيم",/هيدروليك|خرطوم|خراطيم|(^| )لي( |$)|ليات|سلندر|كبس|تهريب|بلف|بلوف|صوف|سيل/],["ملحقات المضخة",/ماسوره|مواسير|كوع|اكواع|جلد|جلود|بستم|بساتم|قفيز|روله|رولات|بوم/],
+    ["زيوت وتشحيم",/زيت|زيوت|شحم|تشحيم|موبيل|رديتر/],["لحام وهيكل",/لحام|صاج|شاسيه|رفرف|حله|تكسير|خرط|حداد|هنجر|جدار|غربال/],["أجور ورش",/اجور|اجره|اجرة|ورشه|ميكانيكي|فك وتركيب|اصلاح/]],
+  "العمومية والإدارية":[["حصة المكتب الرئيسي",/المكتب الرئيسي/],["إيجار الموقع",/ايجار العام|ايجار الموقع|ايجار المصنع|ايجار ال?ارض/],["سكن العاملين",/سكن/],
+    ["إقامات وتأمينات وسفر",/اقام|رخص عمل|رخصه عمل|تاشير|تامين طبي|تامينات|تذاكر|تذكره|سفر|خروج وعوده|نقل كفاله|مكتب العمل/],["مستندات وتأمين المعدات",/استمار|فحص دوري|كرت تشغيل|بطاقه تشغيل|تامين|وثيقه/],
+    ["فواتير واتصالات",/كهرباء|انترنت|اتصال|جوال|فاتوره|stc|موبايلي|زين/],["رخص وشهادات نظامية",/رخصه|بلديه|سجل تجاري|شهاده|معايره|غرفه|دفاع مدني/],["اشتراكات ومنصات",/اشتراك|منصه|قوي|اجير|واعي|مقيم|(^| )تم( |$)/],
+    ["مخالفات وغرامات",/مخالف|غرام/],["مطبوعات ومستلزمات",/مطبوعات|دفاتر|طباع|اذون|قرطاس/],["عمولات بنكية",/عمول|رسوم تحويل|بنك/]],
+  "التشغيلية":[["الرواتب والإضافي",/رواتب|راتب|اضافي/],["إعاشة العمال",/اكل|وجبات|وجبه|غداء|عشاء|اعاشه|بدل/],["تنظيف ومخلفات",/مخلفات|تنظيف|قلاب|بوكلين|نظافه/],["إيجار معدات",/ايجار/],["خصم مسموح به",/خصم/],["السلامة ومهمات العمال",/احذي|حذاء|قفاز|سلامه|خوذ|كمام/]],
+  "المحروقات":[["نقل مياه",/(^| )ماء|مياه|رد ماء/],["ديزل المضخات",/مضخ/],["ديزل الشيول والوايت",/شيول|وايت|لودر|بوكلين/],["بنزين السيارات",/بنزين|هايلوكس|كلورادو|سياره|سيارات/],["ديزل الخلاطات",/خلاط|تريلا|تريله|ديزل/]],
+  "التحصيل":[["عمولات تحصيل شبكي",/عمول|شبك|مدي|موازنه/],["خصم مسموح به",/خصم/]]};
+const APR_FALLBACK={"قطع غيار":"قطع غيار متنوعة","إطارات":"إطارات وبنشر","زيوت وتشحيم":"زيوت وتشحيم","صيانة وإصلاح":"أجور ورش","وقود":"وقود"};
+function aprType(r){if(r._at)return r._at;const g=aprGrp(r);let t="";
+  if(APR_MAT.includes(g))t=g;else{const s=ctlNorm(ctlStrip(r.desc));const R=APR_RULES[g]||[];for(const [k,re] of R)if(re.test(s)){t=k;break;}
+    if(!t)t=(g==="الصيانة والمعدات"&&APR_FALLBACK[r.cat])||(g==="الأصول الثابتة"?(r.amount<0?"بيع أصل":"شراء أصل"):"أخرى");}
+  return r._at=t;}
+const aprId=c=>{const m=(String(c).match(/\d{4}/g)||[]).filter(x=>!/^(19|20)\d\d$/.test(x));return m.length?m[m.length-1]:"";};
+function aprReport(){DRILL=[];const {s,e,ps,pe,cmpL}=rngCtx();const inR=d=>d>=s&&d<=e,inP=d=>d>=ps&&d<=pe;
+  const E0=DB.E0||DB.E;const E=E0.filter(r=>inR(r.date)),EP=E0.filter(r=>inP(r.date));
+  const P=DB.P.filter(r=>inR(r.date)),S=DB.S.filter(r=>inR(r.date));const Q=sum(P,"qty"),REV=sum(S,"amount");
+  const tot=sum(E,"amount"),totP=sum(EP,"amount"),opx=sum(E.filter(r=>aprGrp(r)!=="الأصول الثابتة"),"amount");
+  const recs=(t,L)=>CX.drill("عرض",()=>cxRecShow(t,L,"E"));const pm=v=>Q?money(v/Q):"—";
+  const sg=(a,b)=>CX.chg(a,b,-1);
+  let h=`<div class="report-note">الفترة من <b>${fmtDate(s)}</b> إلى <b>${fmtDate(e)}</b> — المقارنة مع ${cmpL}. الأرقام <b>بتاريخ القيد</b> زي البرنامج (المصروف المقدم زي الإيجار السنوي محسوب في شهر قيده)، وصافي المدين − الدائن.</div>`;
+  /* الغلاف + المؤشرات */
+  const gm=REV?(REV-opx)/REV:0;const SQ=sum(S.filter(r=>r.amount>0),"qty");
+  const K=[["صافي المصروفات",money(tot)+" ر.س",`${num(E.length)} حركة • ${sg(tot,totP)}`],["الإنتاج",num(Q,1)+" م³",`${num(P.length)} نقلة`],["تكلفة المتر المكعب",pm(opx)+" ر.س",`بدون الأصول الثابتة`],
+    ["الإيرادات",money(REV)+" ر.س",S.length?`${num(S.length)} قيد • متوسط ${SQ?money(REV/SQ):"—"} ر.س/م³`:"لا توجد مبيعات مسجلة"],["صافي التشغيل",money(REV-opx)+" ر.س",REV?`هامش ${pct(gm)}`:"—"],["المواد المباشرة",money(sum(E.filter(r=>APR_MAT.includes(aprGrp(r))),"amount"))+" ر.س",`${pct(sum(E.filter(r=>APR_MAT.includes(aprGrp(r))),"amount")/(tot||1))} من الإجمالي`]];
+  h+=`<div class="z-apk">${K.map(([a,b,c])=>`<div class="z-apk-i"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join("")}</div>`;
+  /* الملخص حسب الطبيعة */
+  const GO=["الأسمنت","البطحاء","البحص","المياه","مواد أخرى","الصيانة والمعدات","العمومية والإدارية","التشغيلية","المحروقات","التحصيل","الأصول الثابتة"];
+  const gS=g=>sum(E.filter(r=>aprGrp(r)===g),"amount"),gP=g=>sum(EP.filter(r=>aprGrp(r)===g),"amount");
+  const gr=GO.map(g=>({g,v:gS(g),p:gP(g)})).filter(o=>o.v||o.p);
+  let pg1=card("الملخص التنفيذي — المصروفات حسب طبيعتها",table(["المجموعة","القيمة ر.س","النسبة","ر.س/م³",cmpL,"التغير","التوضيح",""],gr.map(o=>tr([`<b>${o.g}</b>`,`<b>${money(o.v)}</b>`,pct(o.v/(tot||1)),pm(o.v),money(o.p),sg(o.v,o.p),`<small>${APR_GRP_DESC[o.g]||""}</small>`,recs(o.g,E.filter(r=>aprGrp(r)===o.g))],o.g==="الأصول الثابتة"?"z-r-near":"")),
+    tr(["<b>الإجمالي</b>",`<b>${money(tot)}</b>`,"100%",pm(tot),money(totP),sg(tot,totP),"",""],"total")),true);
+  /* الاتجاه الشهري */
+  const ms=[];for(let m=new Date(s.getFullYear(),s.getMonth(),1);m<=e;m=new Date(m.getFullYear(),m.getMonth()+1,1))ms.push(mKey(m));
+  pg1+=card("الاتجاه الشهري",table(["الشهر","المصروفات ر.س","مواد مباشرة","صيانة ومعدات","عمومية وتشغيلية","الإنتاج م³","ر.س/م³","الإيرادات ر.س"],ms.map(k=>{const L=E.filter(r=>mKey(r.date)===k),q=sum(P.filter(r=>mKey(r.date)===k),"qty"),v=sum(L,"amount");
+    return tr([`<b>${mLabel(k)}</b>`,`<b>${money(v)}</b>`,money(sum(L.filter(r=>APR_MAT.includes(aprGrp(r))),"amount")),money(sum(L.filter(r=>aprGrp(r)==="الصيانة والمعدات"),"amount")),money(sum(L.filter(r=>/العمومية|التشغيلية/.test(aprGrp(r))),"amount")),num(q,1),q?money(v/q):"—",money(sum(S.filter(r=>mKey(r.date)===k),"amount"))]);})),true);
+  h+=`<div class="report-grid z-daily-grid">${pg1}</div>`;
+  /* فهرس المراكز */
+  const C=[...groupBy(E,r=>r.center||"بدون مركز")].map(([c,L])=>({c,L,v:sum(L,"amount"),p:sum(EP.filter(r=>(r.center||"بدون مركز")===c),"amount")})).sort((a,b)=>b.v-a.v);
+  const prodOf=id=>id?sum(P.filter(r=>String(r.mixer).trim()===id),"qty"):0,litOf=id=>id?sum(DB.F.filter(r=>inR(r.date)&&cxDig(r.vehicle)===id),"liters"):0,fvOf=id=>id?sum(DB.F.filter(r=>inR(r.date)&&cxDig(r.vehicle)===id),"value"):0;
+  const pumpQ=sum(P.filter(r=>/مضخ/.test(r.pump)),"qty"),pumpC=C.filter(o=>/مضخ/.test(o.c));const pumpCost=pumpC.reduce((a,o)=>a+o.v+exV(fvOf(aprId(o.c))),0);
+  h+=`<div class="report-grid z-daily-grid z-dpage">`+card("فهرس مراكز التكلفة",table(["#","مركز التكلفة","المصروف ر.س","الحركات","النسبة","الإنتاج م³","ر.س/م³",cmpL,"التغير"],C.map((o,i)=>{const id=aprId(o.c),q=/خلاط/.test(o.c)?prodOf(id):0;
+    return tr([num(i+1),`<b>${esc(o.c)}</b>`,`<b>${money(o.v)}</b>`,num(o.L.length),pct(o.v/(tot||1)),q?num(q,1):"—",q?money(o.v/q):"—",money(o.p),sg(o.v,o.p)]);}),tr(["","<b>الإجمالي</b>",`<b>${money(tot)}</b>`,num(E.length),"100%",num(Q,1),pm(tot),money(totP),sg(tot,totP)],"total"))
+    +(pumpQ?`<div class="z-emptyline">تكلفة الضخ: مصروفات المضخات + محروقاتها (بدون ضريبة) = <b>${money(pumpCost)} ر.س</b> على <b>${num(pumpQ,1)} م³</b> اتصبت بالمضخات ⇐ <b>${money(pumpCost/pumpQ)} ر.س لكل م³ مضخوخ</b>.</div>`:""),true)+`</div>`;
+  /* تكاليف الإنتاج المباشرة */
+  const M=E.filter(r=>APR_MAT.includes(aprGrp(r)));if(M.length){const dr=L=>L.reduce((a,r)=>a+(r.dr||Math.max(0,r.amount)),0),crr=L=>L.reduce((a,r)=>a+(r.cr||Math.max(0,-r.amount)),0);
+    const MT=APR_MAT.map(g=>({g,L:M.filter(r=>aprGrp(r)===g)})).filter(o=>o.L.length);const mv=sum(M,"amount");
+    const cemT=sum(DB.C.filter(r=>inR(r.date)),"tons");
+    h+=`<div class="report-grid z-daily-grid z-dpage">`+card("تكاليف الإنتاج المباشرة",table(["البند","مدين","دائن","الصافي ر.س","النسبة","ر.س/م³","التوضيح",""],MT.map(o=>tr([`<b>${o.g}</b>`,money(dr(o.L)),money(crr(o.L)),`<b>${money(sum(o.L,"amount"))}</b>`,pct(sum(o.L,"amount")/(mv||1)),pm(sum(o.L,"amount")),`<small>${APR_GRP_DESC[o.g]}</small>`,recs(o.g,o.L)])),
+      tr(["<b>الإجمالي</b>",money(dr(M)),money(crr(M)),`<b>${money(mv)}</b>`,"100%",pm(mv),"",""],"total"))+
+      (cemT?`<div class="z-emptyline">الأسمنت المستلم ${num(cemT,1)} طن ⇐ متوسط تكلفة الطن ${money(sum(MT.find(o=>o.g==="الأسمنت")?.L||[],"amount")/cemT)} ر.س شامل النقل بعد الإشعارات الدائنة.</div>`:""),true)+
+      card("التوزيع الشهري للتكاليف المباشرة",table(["الشهر",...MT.map(o=>o.g),"الصافي"],ms.map(k=>tr([`<b>${mLabel(k)}</b>`,...MT.map(o=>money(sum(o.L.filter(r=>mKey(r.date)===k),"amount"))),`<b>${money(sum(M.filter(r=>mKey(r.date)===k),"amount"))}</b>`]))),true)+
+      card("أكبر الحركات المباشرة",table(["التاريخ","البيان","النوع","المبلغ"],M.slice().sort((a,b)=>b.amount-a.amount).slice(0,8).map(r=>tr([fmtDate(r.date),`<span class="z-desc">${esc(ctlStrip(r.desc).slice(0,90))}</span>`,aprGrp(r),`<b>${money(r.amount)}</b>`]))),true)+`</div>`;}
+  /* صفحة لكل مركز */
+  const allE=E0;const medKey=new Map();
+  C.filter(o=>!/مواد خام/.test(o.c)).forEach((o,i)=>{const L=o.L,id=aprId(o.c),q=/خلاط/.test(o.c)?prodOf(id):0,lit=litOf(id);
+    const T=[...groupBy(L,aprType)].map(([t,a])=>({t,a,v:sum(a,"amount"),p:sum(EP.filter(r=>r.center===o.c&&aprType(r)===t),"amount")})).sort((a,b)=>b.v-a.v);
+    const pos=L.filter(r=>r.amount>0);const mx=pos.reduce((m,r)=>r.amount>(m?m.amount:0)?r:m,null);
+    /* الملاحظات */
+    const fl=[];L.forEach(r=>{const rv=String(r.review||"");if(/^(📌|⚠)/.test(rv))fl.push([r,rv.replace(/^\S+\s*/,"")]);});
+    T.forEach(x=>{const k=o.c+"|"+x.t;if(!medKey.has(k)){const v=allE.filter(r=>r.center===o.c&&r.amount>0&&aprType(r)===x.t).map(r=>r.amount).sort((a,b)=>a-b);medKey.set(k,v.length>=6?v[Math.floor(v.length/2)]:0);}
+      const md=medKey.get(k);if(md)x.a.filter(r=>r.amount>=Math.max(1500,md*5)).forEach(r=>fl.push([r,`مبلغ ${num(r.amount/md,1)}× المعتاد لبند «${x.t}» في نفس المركز (${money(md)})`]));});
+    pos.filter(r=>r.amount>=5000&&!/رقم|ف\s*\d|فاتور|اذن|إشعار|اشعار|رواتب|راتب|المكتب الرئيسي/.test(ctlStrip(r.desc))).forEach(r=>fl.push([r,"حركة كبيرة من غير رقم فاتورة أو مستند في البيان"]));
+    const top3=T.slice(0,3).map(x=>`${x.t} (${money(x.v)} ر.س)`).join("، ");
+    const kp=[["إجمالي المصروف",money(o.v)],["عدد الحركات",num(L.length)],["متوسط الحركة",money(o.v/(L.length||1))],["أكبر حركة",mx?money(mx.amount):"—"]];
+    if(q)kp.push(["تكلفة المتر (صيانة)",money(o.v/q)+" ر.س/م³"]);if(lit)kp.push(["الوقود",num(lit)+" لتر"+(q?` • ${num(lit/q,2)} ل/م³`:"")]);
+    h+=`<div class="report-grid z-daily-grid z-dpage">`+card(`${esc(o.c)} <small class="z-apn">مركز ${num(i+1)} من ${num(C.filter(x=>!/مواد خام/.test(x.c)).length)}</small>`,
+      `<div class="z-apk z-apk-s">${kp.map(([a,b])=>`<div class="z-apk-i"><span>${a}</span><b>${b}</b></div>`).join("")}</div>`+
+      `<div class="report-note">تركزت التكلفة في: ${top3||"—"}. مقارنة بـ${cmpL}: ${money(o.p)} ر.س ${sg(o.v,o.p)}.</div>`+
+      table(["نوع المصروف","القيمة ر.س","النسبة",cmpL,"التغير","الحركات",""],T.map(x=>tr([`<b>${x.t}</b>`,`<b>${money(x.v)}</b>`,pct(x.v/(o.v||1)),money(x.p),sg(x.v,x.p),num(x.a.length),recs(o.c+" — "+x.t,x.a)])),tr(["<b>الإجمالي</b>",`<b>${money(o.v)}</b>`,"100%",money(o.p),sg(o.v,o.p),num(L.length),""],"total"))+
+      `<h4 class="z-aph">أكبر الحركات المسجلة</h4>`+table(["التاريخ","البيان","النوع","المبلغ"],pos.slice().sort((a,b)=>b.amount-a.amount).slice(0,5).map(r=>tr([fmtDate(r.date),`<span class="z-desc">${esc(ctlStrip(r.desc).slice(0,110))}</span>`,aprType(r),`<b>${money(r.amount)}</b>`])))+
+      `<h4 class="z-aph">ملاحظات المراجعة (${num(fl.length)})</h4>`+(fl.length?table(["التاريخ","البيان","الملاحظة","المبلغ"],fl.slice(0,8).map(([r,n])=>tr([fmtDate(r.date),`<span class="z-desc">${esc(ctlStrip(r.desc).slice(0,70))}</span>`,`<small>${esc(n)}</small>`,money(r.amount)],"z-r-near"))):`<div class="z-emptyline">✔ مفيش ملاحظات على حركات المركز ده.</div>`),true)+`</div>`;});
+  /* مطابقة مع تقرير النصف الأول اليدوي */
+  const A=toDate(APR_PDF_H1.from),B=new Date(toDate(APR_PDF_H1.to).getTime()+864e5-1);
+  if(s<=A&&e>=new Date(B.getTime()-864e5)){const H=E0.filter(r=>r.date>=A&&r.date<=B);const ht=sum(H,"amount");
+    const cs=new Set([...Object.keys(APR_PDF_H1.centers),...H.map(r=>r.center)]);
+    const rows=[...cs].map(c=>{const L=H.filter(r=>r.center===c);const v=sum(L,"amount"),p=APR_PDF_H1.centers[c]||0;return {c,L,v,p,d:v-p};}).filter(o=>Math.abs(o.d)>=1).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+    const GR=Object.keys(APR_PDF_H1.groups).map(g=>{const v=sum(H.filter(r=>aprGrp(r)===g),"amount"),p=APR_PDF_H1.groups[g];return {g,v,p,d:v-p};});
+    h+=`<div class="report-grid z-daily-grid z-dpage">`+card("مطابقة مع تقرير «اعتماد المصروفات — النصف الأول 2026» اليدوي",
+      `<div class="report-note">الشيت <b>${money(ht)}</b> ر.س — التقرير اليدوي <b>${money(APR_PDF_H1.total)}</b> ر.س — الفرق <b>${CX.sg(ht-APR_PDF_H1.total,2)}</b> ر.س.</div>`+
+      `<h4 class="z-aph">حسب الشهر</h4>`+table(["الشهر","الشيت","التقرير اليدوي","الفرق"],Object.keys(APR_PDF_H1.months).map(k=>{const v=sum(H.filter(r=>mKey(r.date)===k),"amount"),p=APR_PDF_H1.months[k];return tr([mLabel(k),money(v),money(p),`<b class="${Math.abs(v-p)>=1?"z-neg":""}">${Math.abs(v-p)<1?"✔":CX.sg(v-p,2)}</b>`],Math.abs(v-p)>=1?"z-r-near":"");}))+
+      `<h4 class="z-aph">حسب مركز التكلفة (المراكز المختلفة بس)</h4>`+table(["مركز التكلفة","الشيت","التقرير اليدوي","الفرق",""],rows.map(o=>tr([`<b>${esc(o.c)}</b>`,money(o.v),o.p?money(o.p):"<small>مش موجود</small>",`<b class="z-neg">${CX.sg(o.d,2)}</b>`,o.L.length?recs(o.c,o.L):"—"],"z-r-near")))+
+      `<h4 class="z-aph">حسب المجموعة (بعد تصنيف المواد من البيان)</h4>`+table(["المجموعة","الشيت","التقرير اليدوي","الفرق"],GR.map(o=>tr([`<b>${o.g}</b>`,money(o.v),money(o.p),Math.abs(o.d)<1?"✔":`<b class="z-neg">${CX.sg(o.d,2)}</b>`],Math.abs(o.d)>=1?"z-r-near":""))),true)+`</div>`;}
+  /* التوقيعات */
+  h+=`<div class="z-apsig"><div><span>أعدّه</span><i></i><small>الاسم / التاريخ</small></div><div><span>راجعه</span><i></i><small>الاسم / التاريخ</small></div><div><span>اعتمده</span><i></i><small>الاسم / التاريخ</small></div></div>`;
+  return h+"<!--NOSUM-->";}
 function periodLabel(id){
   if(id==="comp"||id==="vready")return `الوضع في ${fmtDate(today())}`;
   if(id==="cmpx"){const t=RS.cxT||"mixer";if(t==="period")return periodLabel("cmp");if(t==="years")return periodLabel("yoy");if(RS.cxM==="two")return periodLabel("cmp");const r=cxRange();return `${fmtDate(r.s)} – ${fmtDate(r.e)}`;}
@@ -3834,7 +3954,7 @@ function footCSS(){const t=document.querySelector(".z-ph-title")?.textContent||"
   let el=document.getElementById("zFootCSS");if(!el){el=document.createElement("style");el.id="zFootCSS";document.head.appendChild(el);}
   el.textContent=`@page{@bottom-left{content:"صفحة " counter(page) " من " counter(pages);font-family:Tahoma,sans-serif;font-size:7pt;color:#5d6980;vertical-align:middle}} @page:first{@bottom-left{content:none}}`;}
 function fillFoot(){footCSS();const t=document.querySelector(".z-ph-title")?.textContent||"",pr=document.querySelector(".z-ph-period")?.textContent||"";document.querySelectorAll(".z-pf-rep").forEach(r=>r.innerHTML=pr?`${t} — <bdi dir="ltr">${pr}</bdi>`:t);document.querySelectorAll(".z-pf-meta").forEach(m=>{const nw=new Date();m.innerHTML=`تاريخ الطباعة: <bdi dir="ltr">${fmtDate(nw)}</bdi> — <bdi dir="ltr">${pad(nw.getHours())}:${pad(nw.getMinutes())}</bdi> · إعداد: ${PREPARED_BY}`;});}
-let _docTitle=document.title;addEventListener("beforeprint",()=>{fillFoot();{const rf=document.querySelector(".z-cv-ref")?.textContent?.trim();if(rf&&document.body.classList.contains("report-mode")||rf&&document.querySelector("#reportBody")?.children.length){_docTitle=document.title;document.title=(CUR==="comp"||CUR==="vready")?`${REPORTS[CUR].t} لشركة زحل - ${fmtDate(today())}`:CUR==="cmpx"?`المقارنة الشاملة لشركة زحل - ${(CX_ORDER.find(x=>x[0]===(RS.cxT||"mixer"))||[])[1]} - ${periodLabel("cmpx")}`:(CUR==="cmp"||CUR==="yoy"||CUR==="bench")?`${REPORTS[CUR].t} لشركة زحل - ${periodLabel(CUR==="bench"?"x":CUR).replace(/^الفترة:\s*/,"")}`:(["revenue","expenses","pnl","prod","fleet","cement","materials","ctl"].includes(CUR))?`${{ctl:"تقرير الرقابة المالية",revenue:"تقرير الإيرادات",expenses:"تقرير المصروفات",pnl:"قائمة الأرباح والخسائر",prod:"تقرير الإنتاج",fleet:"تقرير الخلاطات والسائقين",cement:"تقرير الأسمنت",materials:"تقرير المواد الخام"}[CUR]} لشركة زحل - من ${fmtDate(RS.from?toDate(RS.from):new Date(DB.maxD.getFullYear(),0,1))} إلى ${fmtDate(RS.to?toDate(RS.to):DB.maxD)}`:(CUR==="exec")?`التقرير التنفيذي لشركة زحل - من ${fmtDate(RS.from?toDate(RS.from):new Date(DB.maxD.getFullYear(),0,1))} إلى ${fmtDate(RS.to?toDate(RS.to):DB.maxD)}`:(CUR==="monthly")?`التقرير الشهري لشركة زحل - ${mLabel(RS.month||mKey(DB.maxD))}`:(CUR==="daily")?`التقرير اليومي لشركة زحل - ${(RS.day||dKey(DB.maxD)).replace(/-/g,"")}`:(CUR==="weekly")?(()=>{const w=weekRange(RS.day||dKey(DB.maxD));return `التقرير الأسبوعي لشركة زحل - الأسبوع ${weekNo(w.s)} - ${dKey(w.s).replace(/-/g,"")}-${dKey(w.e).replace(/-/g,"")}`;})():rf;}}const cd=document.querySelector(".z-cv-date");if(cd)cd.textContent=printStamp();const pd=document.querySelector(".z-cv-pdate");if(pd)pd.textContent=fmtDate(new Date());const e=document.querySelector(".z-ph-date");if(e&&!/حزمة/.test(document.querySelector(".z-ph-title")?.textContent||"")){const nw=new Date();e.textContent=`تاريخ الطباعة: ${fmtDate(nw)} — ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;}});
+let _docTitle=document.title;addEventListener("beforeprint",()=>{fillFoot();{const rf=document.querySelector(".z-cv-ref")?.textContent?.trim();if(rf&&document.body.classList.contains("report-mode")||rf&&document.querySelector("#reportBody")?.children.length){_docTitle=document.title;document.title=(CUR==="comp"||CUR==="vready")?`${REPORTS[CUR].t} لشركة زحل - ${fmtDate(today())}`:CUR==="cmpx"?`المقارنة الشاملة لشركة زحل - ${(CX_ORDER.find(x=>x[0]===(RS.cxT||"mixer"))||[])[1]} - ${periodLabel("cmpx")}`:(CUR==="cmp"||CUR==="yoy"||CUR==="bench")?`${REPORTS[CUR].t} لشركة زحل - ${periodLabel(CUR==="bench"?"x":CUR).replace(/^الفترة:\s*/,"")}`:(["revenue","expenses","pnl","prod","fleet","cement","materials","ctl","appr"].includes(CUR))?`${{appr:"تقرير اعتماد المصروفات",ctl:"تقرير الرقابة المالية",revenue:"تقرير الإيرادات",expenses:"تقرير المصروفات",pnl:"قائمة الأرباح والخسائر",prod:"تقرير الإنتاج",fleet:"تقرير الخلاطات والسائقين",cement:"تقرير الأسمنت",materials:"تقرير المواد الخام"}[CUR]} لشركة زحل - من ${fmtDate(RS.from?toDate(RS.from):new Date(DB.maxD.getFullYear(),0,1))} إلى ${fmtDate(RS.to?toDate(RS.to):DB.maxD)}`:(CUR==="exec")?`التقرير التنفيذي لشركة زحل - من ${fmtDate(RS.from?toDate(RS.from):new Date(DB.maxD.getFullYear(),0,1))} إلى ${fmtDate(RS.to?toDate(RS.to):DB.maxD)}`:(CUR==="monthly")?`التقرير الشهري لشركة زحل - ${mLabel(RS.month||mKey(DB.maxD))}`:(CUR==="daily")?`التقرير اليومي لشركة زحل - ${(RS.day||dKey(DB.maxD)).replace(/-/g,"")}`:(CUR==="weekly")?(()=>{const w=weekRange(RS.day||dKey(DB.maxD));return `التقرير الأسبوعي لشركة زحل - الأسبوع ${weekNo(w.s)} - ${dKey(w.s).replace(/-/g,"")}-${dKey(w.e).replace(/-/g,"")}`;})():rf;}}const cd=document.querySelector(".z-cv-date");if(cd)cd.textContent=printStamp();const pd=document.querySelector(".z-cv-pdate");if(pd)pd.textContent=fmtDate(new Date());const e=document.querySelector(".z-ph-date");if(e&&!/حزمة/.test(document.querySelector(".z-ph-title")?.textContent||"")){const nw=new Date();e.textContent=`تاريخ الطباعة: ${fmtDate(nw)} — ${pad(nw.getHours())}:${pad(nw.getMinutes())}`;}});
 bindUI();initSidebarPro();refresh(false);
 
 addEventListener("afterprint",()=>{if(_docTitle)document.title=_docTitle;});
