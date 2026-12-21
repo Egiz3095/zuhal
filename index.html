@@ -3428,11 +3428,11 @@ const APR_MAT=["الأسمنت","البطحاء","البحص","المياه","م
 function aprMat_(r){const s=ctlNorm(ctlStrip(r.desc));
   if(/(^| )(ماء|مياه)( |$)|رد ماء|ردود ماء|وايت/.test(s))return "المياه";
   if(/بطحاء|بطحا|بطحه/.test(s))return "البطحاء";
-  if(/بحص|حصي|حصى|كساره|كسارة|ركام|زلط/.test(s))return "البحص";
-  if(/اسمنت|شحبل|مستوره|اشعار خصم|طن/.test(s)||/اسمنت/.test(ctlNorm(r.sub+" "+r.name)))return "الأسمنت";
+  if(/بحص|حصي|حصى|كساره|كسارة|ركام|زلط|مسحوبات زحل|نجران/.test(s))return "البحص";
+  if(/اسمنت|شحبل|مستوره|اشعار خصم|طن|خصم مكتسب|فروق الهلل/.test(s)||/اسمنت/.test(ctlNorm(r.sub+" "+r.name)))return "الأسمنت";
   const sb=ctlNorm(r.sub);if(/بطحا/.test(sb))return "البطحاء";if(/بحص/.test(sb))return "البحص";return "مواد أخرى";}
 function aprGrp(r){if(r._ag)return r._ag;const c=r.center||"";let g;
-  if(/مواد خام/.test(c)||(r.cat==="مواد خام"&&!/تحصيل|الخلاطة المركزية/.test(c)))g=aprMat_(r);
+  if(/مواد خام/.test(c))g=aprMat_(r);
   else if(/محروقات/.test(c))g="المحروقات";else if(/تشغيلي/.test(c))g="التشغيلية";else if(/عمومي/.test(c))g="العمومية والإدارية";
   else if(/تحصيل/.test(c))g="التحصيل";else if(/ثابت|رأسمال/.test(c)||r.ctype==="رأسمالية")g="الأصول الثابتة";else g="الصيانة والمعدات";
   return r._ag=g;}
@@ -3460,19 +3460,19 @@ function aprReport(){DRILL=[];const {s,e,ps,pe,cmpL}=rngCtx();const inR=d=>d>=s&
   const P=DB.P.filter(r=>inR(r.date)),S=DB.S.filter(r=>inR(r.date));const Q=sum(P,"qty"),REV=sum(S,"amount");
   const tot=sum(E,"amount"),totP=sum(EP,"amount"),opx=sum(E.filter(r=>aprGrp(r)!=="الأصول الثابتة"),"amount");
   const recs=(t,L)=>CX.drill("عرض",()=>cxRecShow(t,L,"E"));const pm=v=>Q?money(v/Q):"—";
-  const sg=(a,b)=>CX.chg(a,b,-1);
+  const CM=Math.abs(totP)>0;const sg=(a,b)=>CM?CX.chg(a,b,-1):"";const cmpH=CM?[cmpL,"التغير"]:[],cmpV=(a,b)=>CM?[money(b),sg(a,b)]:[];
   let h=`<div class="report-note">الفترة من <b>${fmtDate(s)}</b> إلى <b>${fmtDate(e)}</b> — المقارنة مع ${cmpL}. الأرقام <b>بتاريخ القيد</b> زي البرنامج (المصروف المقدم زي الإيجار السنوي محسوب في شهر قيده)، وصافي المدين − الدائن.</div>`;
   /* الغلاف + المؤشرات */
   const gm=REV?(REV-opx)/REV:0;const SQ=sum(S.filter(r=>r.amount>0),"qty");
-  const K=[["صافي المصروفات",money(tot)+" ر.س",`${num(E.length)} حركة • ${sg(tot,totP)}`],["الإنتاج",num(Q,1)+" م³",`${num(P.length)} نقلة`],["تكلفة المتر المكعب",pm(opx)+" ر.س",`بدون الأصول الثابتة`],
+  const K=[["صافي المصروفات",money(tot)+" ر.س",`${num(E.length)} حركة${CM?" • "+sg(tot,totP):""}`],["الإنتاج",num(Q,1)+" م³",`${num(P.length)} نقلة`],["تكلفة المتر المكعب",pm(opx)+" ر.س",`بدون الأصول الثابتة`],
     ["الإيرادات",money(REV)+" ر.س",S.length?`${num(S.length)} قيد • متوسط ${SQ?money(REV/SQ):"—"} ر.س/م³`:"لا توجد مبيعات مسجلة"],["صافي التشغيل",money(REV-opx)+" ر.س",REV?`هامش ${pct(gm)}`:"—"],["المواد المباشرة",money(sum(E.filter(r=>APR_MAT.includes(aprGrp(r))),"amount"))+" ر.س",`${pct(sum(E.filter(r=>APR_MAT.includes(aprGrp(r))),"amount")/(tot||1))} من الإجمالي`]];
   h+=`<div class="z-apk">${K.map(([a,b,c])=>`<div class="z-apk-i"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join("")}</div>`;
   /* الملخص حسب الطبيعة */
   const GO=["الأسمنت","البطحاء","البحص","المياه","مواد أخرى","الصيانة والمعدات","العمومية والإدارية","التشغيلية","المحروقات","التحصيل","الأصول الثابتة"];
   const gS=g=>sum(E.filter(r=>aprGrp(r)===g),"amount"),gP=g=>sum(EP.filter(r=>aprGrp(r)===g),"amount");
   const gr=GO.map(g=>({g,v:gS(g),p:gP(g)})).filter(o=>o.v||o.p);
-  let pg1=card("الملخص التنفيذي — المصروفات حسب طبيعتها",table(["المجموعة","القيمة ر.س","النسبة","ر.س/م³",cmpL,"التغير","التوضيح",""],gr.map(o=>tr([`<b>${o.g}</b>`,`<b>${money(o.v)}</b>`,pct(o.v/(tot||1)),pm(o.v),money(o.p),sg(o.v,o.p),`<small>${APR_GRP_DESC[o.g]||""}</small>`,recs(o.g,E.filter(r=>aprGrp(r)===o.g))],o.g==="الأصول الثابتة"?"z-r-near":"")),
-    tr(["<b>الإجمالي</b>",`<b>${money(tot)}</b>`,"100%",pm(tot),money(totP),sg(tot,totP),"",""],"total")),true);
+  let pg1=card("الملخص التنفيذي — المصروفات حسب طبيعتها",table(["المجموعة","القيمة ر.س","النسبة","ر.س/م³",...cmpH,"التوضيح",""],gr.map(o=>tr([`<b>${o.g}</b>`,`<b>${money(o.v)}</b>`,pct(o.v/(tot||1)),pm(o.v),...cmpV(o.v,o.p),`<small>${APR_GRP_DESC[o.g]||""}</small>`,recs(o.g,E.filter(r=>aprGrp(r)===o.g))],o.g==="الأصول الثابتة"?"z-r-near":"")),
+    tr(["<b>الإجمالي</b>",`<b>${money(tot)}</b>`,"100%",pm(tot),...cmpV(tot,totP),"",""],"total")),true)+(CM?"":`<div class="z-emptyline">مفيش مصروفات مسجّلة في ${cmpL} في الشيت، فالمقارنة مش معروضة.</div>`);
   /* الاتجاه الشهري */
   const ms=[];for(let m=new Date(s.getFullYear(),s.getMonth(),1);m<=e;m=new Date(m.getFullYear(),m.getMonth()+1,1))ms.push(mKey(m));
   pg1+=card("الاتجاه الشهري",table(["الشهر","المصروفات ر.س","مواد مباشرة","صيانة ومعدات","عمومية وتشغيلية","الإنتاج م³","ر.س/م³","الإيرادات ر.س"],ms.map(k=>{const L=E.filter(r=>mKey(r.date)===k),q=sum(P.filter(r=>mKey(r.date)===k),"qty"),v=sum(L,"amount");
@@ -3482,8 +3482,8 @@ function aprReport(){DRILL=[];const {s,e,ps,pe,cmpL}=rngCtx();const inR=d=>d>=s&
   const C=[...groupBy(E,r=>r.center||"بدون مركز")].map(([c,L])=>({c,L,v:sum(L,"amount"),p:sum(EP.filter(r=>(r.center||"بدون مركز")===c),"amount")})).sort((a,b)=>b.v-a.v);
   const prodOf=id=>id?sum(P.filter(r=>String(r.mixer).trim()===id),"qty"):0,litOf=id=>id?sum(DB.F.filter(r=>inR(r.date)&&cxDig(r.vehicle)===id),"liters"):0,fvOf=id=>id?sum(DB.F.filter(r=>inR(r.date)&&cxDig(r.vehicle)===id),"value"):0;
   const pumpQ=sum(P.filter(r=>/مضخ/.test(r.pump)),"qty"),pumpC=C.filter(o=>/مضخ/.test(o.c));const pumpCost=pumpC.reduce((a,o)=>a+o.v+exV(fvOf(aprId(o.c))),0);
-  h+=`<div class="report-grid z-daily-grid z-dpage">`+card("فهرس مراكز التكلفة",table(["#","مركز التكلفة","المصروف ر.س","الحركات","النسبة","الإنتاج م³","ر.س/م³",cmpL,"التغير"],C.map((o,i)=>{const id=aprId(o.c),q=/خلاط/.test(o.c)?prodOf(id):0;
-    return tr([num(i+1),`<b>${esc(o.c)}</b>`,`<b>${money(o.v)}</b>`,num(o.L.length),pct(o.v/(tot||1)),q?num(q,1):"—",q?money(o.v/q):"—",money(o.p),sg(o.v,o.p)]);}),tr(["","<b>الإجمالي</b>",`<b>${money(tot)}</b>`,num(E.length),"100%",num(Q,1),pm(tot),money(totP),sg(tot,totP)],"total"))
+  h+=`<div class="report-grid z-daily-grid z-dpage">`+card("فهرس مراكز التكلفة",table(["#","مركز التكلفة","المصروف ر.س","الحركات","النسبة","الإنتاج م³","ر.س/م³",...cmpH],C.map((o,i)=>{const id=aprId(o.c),q=/خلاط/.test(o.c)?prodOf(id):0;
+    return tr([num(i+1),`<b>${esc(o.c)}</b>`,`<b>${money(o.v)}</b>`,num(o.L.length),pct(o.v/(tot||1)),q?num(q,1):"—",q?money(o.v/q):"—",...cmpV(o.v,o.p)]);}),tr(["","<b>الإجمالي</b>",`<b>${money(tot)}</b>`,num(E.length),"100%",num(Q,1),pm(tot),...cmpV(tot,totP)],"total"))
     +(pumpQ?`<div class="z-emptyline">تكلفة الضخ: مصروفات المضخات + محروقاتها (بدون ضريبة) = <b>${money(pumpCost)} ر.س</b> على <b>${num(pumpQ,1)} م³</b> اتصبت بالمضخات ⇐ <b>${money(pumpCost/pumpQ)} ر.س لكل م³ مضخوخ</b>.</div>`:""),true)+`</div>`;
   /* تكاليف الإنتاج المباشرة */
   const M=E.filter(r=>APR_MAT.includes(aprGrp(r)));if(M.length){const dr=L=>L.reduce((a,r)=>a+(r.dr||Math.max(0,r.amount)),0),crr=L=>L.reduce((a,r)=>a+(r.cr||Math.max(0,-r.amount)),0);
@@ -3509,8 +3509,8 @@ function aprReport(){DRILL=[];const {s,e,ps,pe,cmpL}=rngCtx();const inR=d=>d>=s&
     if(q)kp.push(["تكلفة المتر (صيانة)",money(o.v/q)+" ر.س/م³"]);if(lit)kp.push(["الوقود",num(lit)+" لتر"+(q?` • ${num(lit/q,2)} ل/م³`:"")]);
     h+=`<div class="report-grid z-daily-grid z-dpage">`+card(`${esc(o.c)} <small class="z-apn">مركز ${num(i+1)} من ${num(C.filter(x=>!/مواد خام/.test(x.c)).length)}</small>`,
       `<div class="z-apk z-apk-s">${kp.map(([a,b])=>`<div class="z-apk-i"><span>${a}</span><b>${b}</b></div>`).join("")}</div>`+
-      `<div class="report-note">تركزت التكلفة في: ${top3||"—"}. مقارنة بـ${cmpL}: ${money(o.p)} ر.س ${sg(o.v,o.p)}.</div>`+
-      table(["نوع المصروف","القيمة ر.س","النسبة",cmpL,"التغير","الحركات",""],T.map(x=>tr([`<b>${x.t}</b>`,`<b>${money(x.v)}</b>`,pct(x.v/(o.v||1)),money(x.p),sg(x.v,x.p),num(x.a.length),recs(o.c+" — "+x.t,x.a)])),tr(["<b>الإجمالي</b>",`<b>${money(o.v)}</b>`,"100%",money(o.p),sg(o.v,o.p),num(L.length),""],"total"))+
+      `<div class="report-note">تركزت التكلفة في: ${top3||"—"}.${CM?` مقارنة بـ${cmpL}: ${money(o.p)} ر.س ${sg(o.v,o.p)}.`:""}</div>`+
+      table(["نوع المصروف","القيمة ر.س","النسبة",...cmpH,"الحركات",""],T.map(x=>tr([`<b>${x.t}</b>`,`<b>${money(x.v)}</b>`,pct(x.v/(o.v||1)),...cmpV(x.v,x.p),num(x.a.length),recs(o.c+" — "+x.t,x.a)])),tr(["<b>الإجمالي</b>",`<b>${money(o.v)}</b>`,"100%",...cmpV(o.v,o.p),num(L.length),""],"total"))+
       `<h4 class="z-aph">أكبر الحركات المسجلة</h4>`+table(["التاريخ","البيان","النوع","المبلغ"],pos.slice().sort((a,b)=>b.amount-a.amount).slice(0,5).map(r=>tr([fmtDate(r.date),`<span class="z-desc">${esc(ctlStrip(r.desc).slice(0,110))}</span>`,aprType(r),`<b>${money(r.amount)}</b>`])))+
       `<h4 class="z-aph">ملاحظات المراجعة (${num(fl.length)})</h4>`+(fl.length?table(["التاريخ","البيان","الملاحظة","المبلغ"],fl.slice(0,8).map(([r,n])=>tr([fmtDate(r.date),`<span class="z-desc">${esc(ctlStrip(r.desc).slice(0,70))}</span>`,`<small>${esc(n)}</small>`,money(r.amount)],"z-r-near"))):`<div class="z-emptyline">✔ مفيش ملاحظات على حركات المركز ده.</div>`),true)+`</div>`;});
   /* مطابقة مع تقرير النصف الأول اليدوي */
